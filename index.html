@@ -454,8 +454,7 @@ function corpView() {
       <label>${t('project')}</label><input id="f_project" value="${esc(f.project || '')}">
       <label>${t('markup')}</label><input id="f_markup" inputmode="decimal" value="${esc(f.markup || '0')}">
     </div>
-    <button class="pri" style="width:100%;background:#1d6f42" onclick="estimateXlsx()">📊 ${t('corpBtn')}</button>
-    <button class="pri" style="width:100%;margin-top:8px" onclick="offerXlsx(cartOffer())">📄 ${(INV_T[lang] || INV_T.ru).xlsx}</button>
+    <button class="pri" style="width:100%;background:#1d6f42" onclick="offerXlsx(cartOffer())">📊 ${t('corpBtn')}</button>
     ${TG ? `<button class="ghost" style="width:100%;margin-top:8px" onclick="openLink(location.origin+location.pathname+'#corp')">🌐 ${(INV_T[lang] || INV_T.ru).browser}</button>` : ''}`
     : `<div class="empty">🛒<br>${t('corpEmpty')}<br><br><button class="pri" onclick="go('home')">${t('catalog')}</button></div>`}`;
   document.querySelectorAll('.box input').forEach(el => el.oninput = () => { for (const k of ['name', 'phone', 'company', 'project', 'markup']) { const e = $('#f_' + k); if (e) form[k] = e.value; } localStorage.setItem('form', JSON.stringify(form)); mkRefresh(); });
@@ -621,30 +620,39 @@ async function offerBlob(inv) {
   const cn = (r, s, v) => `<c r="${r}" s="${s}"><v>${v}</v></c>`;
   const cf = (r, s, f, v) => `<c r="${r}" s="${s}"><f>${f}</f><v>${+v.toFixed(2)}</v></c>`;
   const items = (inv.i || []).filter(x => x && x[0]);
-  let rows = '', r = 25, total = 0;
+  const C8 = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  let rows = '', r = 18, total = 0;
+  const merges = [];
+  // реквизиты клиента
+  const info = [['Sifarişçi', inv.co], ['Əlaqədar şəxs', inv.c], ['Telefon', String(inv.p || '').replace(/\D/g, '').length > 5 ? inv.p : ''], ['Obyekt', inv.a], ['Xidmət', inv.sv || 'Avadanlıqların satışı']];
+  rows += `<row r="${r}" spans="1:8" ht="8" customHeight="1"/>`; r++;
+  info.forEach(([k, v], j) => { rows += `<row r="${r}" spans="1:8" ht="19.5">${cs('B' + r, j ? 17 : 16, `${k}:  ${v || ''}`)}<c r="C${r}" s="${j ? 17 : 16}"/></row>`; merges.push(`B${r}:C${r}`); r++; });
+  rows += `<row r="${r}" spans="1:8" ht="10" customHeight="1"/>`; r++;
+  const hd = [[22, '№'], [23, 'Malın adı'], [23, 'Brend / Model'], [23, 'Çatdırılma müddəti'], [23, 'Ölçü vahidi'], [24, 'Say'], [24, 'Qiyməti AZN'], [25, 'Ümumi toplam']];
+  rows += `<row r="${r}" spans="1:8" ht="39.6" customHeight="1" thickBot="1">${hd.map(([st, v], j) => cs(C8[j] + r, st, v)).join('')}</row>`; r++;
+  const first = r;
   items.forEach(([sku, q, pr], k) => {
-    const p = bySku[sku], name = (p ? (p.az || nm(p)) : sku) + (p && p.sku && !String(p.az || nm(p)).includes(p.sku) ? ` (${p.sku})` : ''), price = (pr || 0) / 100, sum = q * price;
+    const p = bySku[sku], name = p ? (p.az || nm(p)) : sku, price = (pr || 0) / 100, sum = q * price;
     total += sum;
+    const bm = [p && p.brand, sku].filter(Boolean).join('\n');
     const when = p && p.stock >= q ? 'Anbarda var' : 'Sifarişlə';
-    const ht = Math.max(18.75, Math.ceil(name.length / 42) * 18.75);
-    rows += `<row r="${r}" spans="1:7" ht="${ht}" customHeight="1">${cn('A' + r, 26, k + 1)}${cs('B' + r, 27, name)}${cs('C' + r, 28, when)}${cs('D' + r, 29, 'ədəd')}${cn('E' + r, 29, q)}${cn('F' + r, 83, price)}${cf('G' + r, 31, `E${r}*F${r}`, sum)}</row>`;
+    const ht = Math.max(18.75, Math.ceil(name.length / 34) * 18.75, (p && p.brand ? 2 : 1) * 18.75);
+    rows += `<row r="${r}" spans="1:8" ht="${ht}" customHeight="1">${cn('A' + r, 26, k + 1)}${cs('B' + r, 27, name)}${cs('C' + r, 28, bm)}${cs('D' + r, 28, when)}${cs('E' + r, 29, 'ədəd')}${cn('F' + r, 29, q)}${cn('G' + r, 83, price)}${cf('H' + r, 31, `F${r}*G${r}`, sum)}</row>`;
     r++;
   });
-  const T0 = r, first = 25, vat = total * 0.18;
-  const fill = (row, s1, s2, s3) => cs('A' + row, s1[0], s1[1]) + ['B', 'C', 'D', 'E'].map(c => `<c r="${c}${row}" s="${s2}"/>`).join('') + `<c r="F${row}" s="${s3}"/>`;
-  rows += `<row r="${T0}" spans="1:7" ht="18.75">${fill(T0, [46, 'Cəmi'], 47, 48)}${cf('G' + T0, 36, items.length ? `SUM(G${first}:G${T0 - 1})` : '0', total)}</row>`;
-  rows += `<row r="${T0 + 1}" spans="1:7" ht="18.75">${fill(T0 + 1, [49, 'ƏDV 18%'], 50, 51)}${cf('G' + (T0 + 1), 37, `G${T0}*18%`, vat)}</row>`;
-  rows += `<row r="${T0 + 2}" spans="1:7" ht="19.5" thickBot="1">${fill(T0 + 2, [52, 'Yekun məbləğ ədv daxil'], 53, 54)}${cf('G' + (T0 + 2), 38, `SUM(G${T0 + 1},G${T0})`, total + vat)}</row>`;
-  rows += `<row r="${T0 + 3}" spans="1:7" ht="21" thickBot="1">${cs('A' + (T0 + 3), 56, 'Qeyd: Qiymət təklifi 7 iş günü ərzində etibarlıdır.')}${['B', 'C', 'D', 'E', 'F'].map(c => `<c r="${c}${T0 + 3}" s="57"/>`).join('')}<c r="G${T0 + 3}" s="58"/></row>`;
+  const T0 = r, vat = total * 0.18;
+  const fill = (row, s1, s2, s3) => cs('A' + row, s1[0], s1[1]) + ['B', 'C', 'D', 'E', 'F'].map(c => `<c r="${c}${row}" s="${s2}"/>`).join('') + `<c r="G${row}" s="${s3}"/>`;
+  rows += `<row r="${T0}" spans="1:8" ht="18.75">${fill(T0, [46, 'Cəmi'], 47, 48)}${cf('H' + T0, 36, items.length ? `SUM(H${first}:H${T0 - 1})` : '0', total)}</row>`;
+  rows += `<row r="${T0 + 1}" spans="1:8" ht="18.75">${fill(T0 + 1, [49, 'ƏDV 18%'], 50, 51)}${cf('H' + (T0 + 1), 37, `H${T0}*18%`, vat)}</row>`;
+  rows += `<row r="${T0 + 2}" spans="1:8" ht="19.5" thickBot="1">${fill(T0 + 2, [52, 'Yekun məbləğ ədv daxil'], 53, 54)}${cf('H' + (T0 + 2), 38, `SUM(H${T0 + 1},H${T0})`, total + vat)}</row>`;
+  rows += `<row r="${T0 + 3}" spans="1:8" ht="21" thickBot="1">${cs('A' + (T0 + 3), 56, 'Qeyd: Qiymət təklifi 7 iş günü ərzində etibarlıdır.')}${['B', 'C', 'D', 'E', 'F', 'G'].map(c => `<c r="${c}${T0 + 3}" s="57"/>`).join('')}<c r="H${T0 + 3}" s="58"/></row>`;
   const L = T0 + 6;
-  rows += `<row r="${L}" spans="1:7">${cs('B' + L, 44, 'Sales&IT Manager                                                                                               Samir Akhundov')}${['C', 'D', 'E', 'F', 'G'].map(c => `<c r="${c}${L}" s="44"/>`).join('')}</row>`;
-  const merges = [`A${T0}:F${T0}`, `A${T0 + 1}:F${T0 + 1}`, `A${T0 + 2}:F${T0 + 2}`, `A${T0 + 3}:G${T0 + 3}`, `B${L}:G${L}`];
-  const client = [inv.co, inv.c, inv.p].filter(x => x && String(x).replace(/[\s+]/g, '').length > 1).join(', ');
+  rows += `<row r="${L}" spans="1:8">${cs('B' + L, 44, 'Sales&IT Manager                                                                                               Samir Akhundov')}${['C', 'D', 'E', 'F', 'G', 'H'].map(c => `<c r="${c}${L}" s="44"/>`).join('')}</row>`;
+  merges.push(`A${T0}:G${T0}`, `A${T0 + 1}:G${T0 + 1}`, `A${T0 + 2}:G${T0 + 2}`, `A${T0 + 3}:H${T0 + 3}`, `B${L}:H${L}`);
   const sp = 'xl/worksheets/sheet1.xml';
   let x = await zip.file(sp).async('string');
-  x = x.replace('{{NO}}', xe(`№ ${inv.n || ''}   ·   Tarix: ${ds}`)).replace('{{CLIENT}}', xe('Sifarişçi:  ' + client)).replace('{{OBJECT}}', xe('Obyekt:  ' + (inv.a || '')))
-    .replace('{{SERVICE}}', xe('Xidmət:  ' + (inv.sv || 'Avadanlıqların satışı'))).replace('{{ROWS}}', () => rows)
-    .replace('{{MERGES}}', merges.map(m => `<mergeCell ref="${m}"/>`).join('')).replace('{{MC}}', String(7 + merges.length)).replace('{{LAST}}', String(L));
+  x = x.replace('{{NO}}', xe(`№ ${inv.n || ''}   ·   Tarix: ${ds}`)).replace('{{ROWS}}', () => rows)
+    .replace('{{MERGES}}', merges.map(m => `<mergeCell ref="${m}"/>`).join('')).replace('{{MC}}', String(3 + merges.length)).replace('{{LAST}}', String(L));
   zip.file(sp, x);
   const wb = (await zip.file('xl/workbook.xml').async('string')).replace('{{LAST}}', String(L));
   zip.file('xl/workbook.xml', wb);
