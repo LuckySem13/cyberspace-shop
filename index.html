@@ -471,7 +471,8 @@ function cartOffer() {
   return { n: newOrderNo(), c: form.name || '', p: String(form.phone || '').replace(/\D/g, '').length > 5 ? form.phone : '', co: form.company || '', a: form.project || '', i: ids.map(id => [P(id).sku, cart[id], mkPrice(P(id).final)]) };
 }
 function estimateXlsx(src) {
-  if (!src) {
+  if (!src) return offerXlsx(cartOffer());
+  if (src) {
     const ids = Object.keys(cart).filter(P);
     if (!ids.length) return toast(t('corpEmpty'));
     src = { i: ids.map(id => [P(id).sku, cart[id]]), f: { company: form.company, name: form.name, phone: form.phone, project: form.project, markup: form.markup } };
