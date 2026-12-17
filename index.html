@@ -128,6 +128,7 @@ td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
   <div class="sp"></div>
   <div class="langs" id="langs"></div>
   <button class="icon-btn" id="adminBtn" style="display:none" onclick="go('admin')" title="Admin">⚙️</button>
+  <button class="icon-btn" onclick="go('corp')" title="Business">💼</button>
   <button class="icon-btn" onclick="go('cart')" title="Cart">🛒<span class="badge" id="cartBadge" style="display:none"></span></button>
 </div>
 <main id="app"><div class="empty">…</div></main>
@@ -140,7 +141,7 @@ const initData = TG ? TG.initData : '';
 const I18N = {
   az: { search: 'Axtarış: ad, brend, artikul', partners: 'Tərəfdaşlarımız və distribyusiya etdiyimiz brendlər', catalog: 'Kataloq', all: 'Hamısı',
     items: 'məhsul', add: 'Səbətə', cart: 'Səbət', cartEmpty: 'Səbət boşdur', total: 'Cəmi', checkout: 'Sifarişi rəsmiləşdir', send: 'Sifariş et',
-    inStock: 'Stokda var', pcs: 'əd.', invoice: 'Qaimə', more: 'Daha çox göstər', onOrder: 'Sifarişlə', sku: 'Artikul', brand: 'Brend', name: 'Ad, soyad', phone: 'Telefon', company: 'Şirkət (istəyə görə)',
+    inStock: 'Stokda var', pcs: 'əd.', corp: 'Korporativ müştərilər', corpHint: 'Məhsulları səbətə əlavə edin və sifariş vermədən modellər və qiymətlərlə hazır smeta (Excel) yükləyin. Smetada müştəriniz üçün öz əlavə faizinizi qoya bilərsiniz.', corpBtn: 'Smeta (Excel)', project: 'Layihə / obyekt', markup: 'Əlavə faiz, %', corpEmpty: 'Səbət boşdur. Kataloqdan məhsulları əlavə edin.', estimate: 'Smeta', unitPc: 'əd.', clientPrice: 'Müştəri üçün qiymət', clientSum: 'Müştəri üçün məbləğ', model: 'Model / artikul', brandCol: 'Brend', person: 'Əlaqədar şəxs', invoice: 'Qaimə', more: 'Daha çox göstər', onOrder: 'Sifarişlə', sku: 'Artikul', brand: 'Brend', name: 'Ad, soyad', phone: 'Telefon', company: 'Şirkət (istəyə görə)',
     delivery: 'Çatdırılma', pickup: 'Özün götür', address: 'Ünvan', comment: 'Şərh', contact: 'Bizimlə əlaqə', instagram: 'Instagram', call: 'Zəng et',
     email: 'E-poçt', map: 'Xəritə', soon: 'Tezliklə', myOrders: 'Sifarişlərim', noOrders: 'Hələ sifariş yoxdur', done: 'Sifariş №{id} qəbul olundu! Tezliklə sizinlə əlaqə saxlayacağıq.',
     toCart: 'Səbət: {n} əd. — {s}', nothing: 'Heç nə tapılmadı', back: 'Geri', fill: 'Ad və telefonu daxil edin', reopen: 'Mağazanı Telegram-dan yenidən açın.',
@@ -148,7 +149,7 @@ const I18N = {
     order: 'Sifariş', empty: 'Burada hələ məhsul yoxdur', openTg: 'Sifariş vermək üçün mağazanı Telegram-da açın.', hot: 'Endirimlər', sendVia: 'Sifarişi göndərin', copy: 'Mətni kopyala', copied: 'Kopyalandı', testerMode: 'Tester rejimi', testerHint: 'Gizli məhsullar «test» işarəsi ilə görünür. Sifarişləriniz TEST kimi qeyd olunur.', feedback: 'Tester rəyi', thanks: 'Təşəkkürlər! Mesajı göndərin, tezliklə sizinlə əlaqə saxlayacağıq.' },
   ru: { search: 'Поиск: название, бренд, артикул', partners: 'Наши партнёры и бренды, которые мы дистрибутируем', catalog: 'Каталог', all: 'Все',
     items: 'товаров', add: 'В корзину', cart: 'Корзина', cartEmpty: 'Корзина пуста', total: 'Итого', checkout: 'Оформить заказ', send: 'Оформить заказ',
-    inStock: 'В наличии', pcs: 'шт.', invoice: 'Накладная', more: 'Показать ещё', onOrder: 'Под заказ', sku: 'Артикул', brand: 'Бренд', name: 'Имя и фамилия', phone: 'Телефон', company: 'Компания (необязательно)',
+    inStock: 'В наличии', pcs: 'шт.', corp: 'Корпоративным клиентам', corpHint: 'Добавьте товары в корзину и скачайте готовую смету в Excel с моделями и ценами, без оформления заказа. В смете можно указать свою наценку для вашего клиента.', corpBtn: 'Смета (Excel)', project: 'Проект / объект', markup: 'Наценка, %', corpEmpty: 'Корзина пуста. Добавьте товары из каталога.', estimate: 'Смета', unitPc: 'шт.', clientPrice: 'Цена для клиента', clientSum: 'Сумма для клиента', model: 'Модель / артикул', brandCol: 'Бренд', person: 'Контактное лицо', invoice: 'Накладная', more: 'Показать ещё', onOrder: 'Под заказ', sku: 'Артикул', brand: 'Бренд', name: 'Имя и фамилия', phone: 'Телефон', company: 'Компания (необязательно)',
     delivery: 'Доставка', pickup: 'Самовывоз', address: 'Адрес', comment: 'Комментарий', contact: 'Связь с нами', instagram: 'Instagram', call: 'Позвонить',
     email: 'E-mail', map: 'Карта', soon: 'Скоро', myOrders: 'Мои заказы', noOrders: 'Заказов пока нет', done: 'Заказ №{id} принят! Мы скоро свяжемся с вами.',
     toCart: 'Корзина: {n} шт. — {s}', nothing: 'Ничего не найдено', back: 'Назад', fill: 'Укажите имя и телефон', reopen: 'Откройте магазин заново из Telegram.',
@@ -156,7 +157,7 @@ const I18N = {
     order: 'Заказ', empty: 'Здесь пока нет товаров', openTg: 'Чтобы оформить заказ, откройте магазин в Telegram.', hot: 'Скидки', sendVia: 'Отправьте заказ', copy: 'Скопировать текст', copied: 'Скопировано', testerMode: 'Режим тестера', testerHint: 'Скрытые товары видны с пометкой «тест». Ваши заказы помечаются как ТЕСТ.', feedback: 'Отзыв тестера', thanks: 'Спасибо! Отправьте сообщение, и мы скоро свяжемся с вами.' },
   en: { search: 'Search: name, brand, SKU', partners: 'Our partners and brands we distribute', catalog: 'Catalog', all: 'All',
     items: 'items', add: 'Add to cart', cart: 'Cart', cartEmpty: 'Your cart is empty', total: 'Total', checkout: 'Checkout', send: 'Order',
-    inStock: 'In stock', pcs: 'pcs', invoice: 'Invoice', more: 'Show more', onOrder: 'On order', sku: 'SKU', brand: 'Brand', name: 'Full name', phone: 'Phone', company: 'Company (optional)',
+    inStock: 'In stock', pcs: 'pcs', corp: 'Corporate clients', corpHint: 'Add products to the cart and download a ready estimate in Excel with models and prices, without placing an order. You can set your own markup for your client.', corpBtn: 'Estimate (Excel)', project: 'Project / site', markup: 'Markup, %', corpEmpty: 'Cart is empty. Add products from the catalog.', estimate: 'Estimate', unitPc: 'pcs', clientPrice: 'Client price', clientSum: 'Client amount', model: 'Model / SKU', brandCol: 'Brand', person: 'Contact person', invoice: 'Invoice', more: 'Show more', onOrder: 'On order', sku: 'SKU', brand: 'Brand', name: 'Full name', phone: 'Phone', company: 'Company (optional)',
     delivery: 'Delivery', pickup: 'Pickup', address: 'Address', comment: 'Comment', contact: 'Contact us', instagram: 'Instagram', call: 'Call us',
     email: 'E-mail', map: 'Map', soon: 'Coming soon', myOrders: 'My orders', noOrders: 'No orders yet', done: 'Order #{id} received! We will contact you shortly.',
     toCart: 'Cart: {n} pcs — {s}', nothing: 'Nothing found', back: 'Back', fill: 'Enter your name and phone', reopen: 'Please reopen the shop from Telegram.',
@@ -302,7 +303,7 @@ if (TG) TG.BackButton.onClick(back);
 
 function render() {
   if (!D) return;
-  const v = { home, cat, search: searchView, cart: cartView, admin: adminView, inv: invoiceView }[route.name] || home;
+  const v = { home, cat, search: searchView, cart: cartView, admin: adminView, inv: invoiceView, corp: corpView }[route.name] || home;
   v();
 }
 
@@ -387,6 +388,7 @@ function home() {
     ${isTester() ? `<div class="box small" style="background:#f3e8ff;border:1px solid #c4b5fd">🧪 <b>${t('testerMode')}</b><br>${t('testerHint')}<button style="width:100%;margin-top:8px;background:#7c3aed;color:#fff" onclick="feedback()">💬 ${t('feedback')}</button></div>` : ''}
     <div class="search"><input id="q" placeholder="${t('search')}" onkeydown="if(event.key==='Enter')go('search',{q:this.value})"><button onclick="go('search',{q:$('#q').value})">🔎</button></div>
     ${D.brands.length ? `<h2>${t('partners')}</h2>${marquee()}` : ''}
+    <div class="box" style="display:flex;gap:12px;align-items:center;cursor:pointer;border:1px solid var(--line)" onclick="go('corp')"><span style="font-size:30px">💼</span><div class="grow"><b>${t('corp')}</b><div class="small muted">${t('corpBtn')} · ${t('markup')}</div></div><span>›</span></div>
     <h2>${t('catalog')}</h2>
     <div class="cats">${D.cats.map(c => `<div class="cat" style="${catBg(c)}" onclick="go('cat',{id:${c.id}})"><span class="ic">${c.icon}</span><div><b>${esc(nm(c))}</b><br><small>${cnt(c.id)} ${t('items')}</small></div></div>`).join('')}</div>
     ${hot.length ? `<h2>🔥 ${t('hot')}</h2><div class="grid">${hot.map(card).join('')}</div>` : ''}
@@ -425,6 +427,7 @@ function cartView() {
       <div class="grow"><div class="small" style="font-weight:600">${esc(nm(p))}</div><div class="small muted">${money(p.final)} × ${cart[id]} = <b>${money(p.final * cart[id])}</b></div></div>
       <div class="act" style="width:150px">${actHtml(p)}</div></div>`; }).join('')}
     <div class="line"><b class="grow">${t('total')}</b><b class="price">${money(cartSum())}</b></div></div>
+    <button style="width:100%;margin-bottom:12px;background:#1d6f42;color:#fff" onclick="go('corp')">📊 ${t('corpBtn')}</button>
     <div class="box">
       <label>${t('name')} *</label><input id="f_name" value="${esc(f.name || (TG && TG.initDataUnsafe.user ? [TG.initDataUnsafe.user.first_name, TG.initDataUnsafe.user.last_name].filter(Boolean).join(' ') : ''))}">
       <label>${t('phone')} *</label><input id="f_phone" type="tel" value="${esc(f.phone || '+994 ')}">
@@ -435,6 +438,60 @@ function cartView() {
     </div>`;
   document.querySelectorAll('.box input, .box textarea').forEach(el => el.oninput = saveForm);
   bar(`${t('send')} · ${money(cartSum())}`, sendOrder);
+}
+function corpView() {
+  const f = form, ids = Object.keys(cart).filter(P);
+  $('#app').innerHTML = `<h2>💼 ${t('corp')}</h2><div class="box small">${t('corpHint')}</div>
+    ${ids.length ? `<div class="box">${ids.map(id => { const p = P(id);
+      return `<div class="line" id="pc${p.id}"><div class="th"><div style="${p.img ? `background-image:url('${p.img}')` : ''}"></div></div>
+      <div class="grow"><div class="small" style="font-weight:600">${esc(nm(p))}</div><div class="small muted">${esc(p.sku)} · ${money(p.final)} × ${cart[id]} = <b>${money(p.final * cart[id])}</b></div></div>
+      <div class="act" style="width:150px">${actHtml(p)}</div></div>`; }).join('')}
+      <div class="line"><b class="grow">${t('total')}</b><b class="price">${money(cartSum())}</b></div></div>
+    <div class="box">
+      <label style="margin-top:0">${t('company')}</label><input id="f_company" value="${esc(f.company || '')}">
+      <label>${t('person')}</label><input id="f_name" value="${esc(f.name || '')}">
+      <label>${t('phone')}</label><input id="f_phone" type="tel" value="${esc(f.phone || '+994 ')}">
+      <label>${t('project')}</label><input id="f_project" value="${esc(f.project || '')}">
+      <label>${t('markup')}</label><input id="f_markup" inputmode="decimal" value="${esc(f.markup || '0')}">
+    </div>
+    <button class="pri" style="width:100%;background:#1d6f42" onclick="estimateXlsx()">📊 ${t('corpBtn')}</button>
+    ${TG ? `<button class="ghost" style="width:100%;margin-top:8px" onclick="openLink(location.origin+location.pathname+'#corp')">🌐 ${(INV_T[lang] || INV_T.ru).browser}</button>` : ''}`
+    : `<div class="empty">🛒<br>${t('corpEmpty')}<br><br><button class="pri" onclick="go('home')">${t('catalog')}</button></div>`}`;
+  document.querySelectorAll('.box input').forEach(el => el.oninput = () => { for (const k of ['name', 'phone', 'company', 'project', 'markup']) { const e = $('#f_' + k); if (e) form[k] = e.value; } localStorage.setItem('form', JSON.stringify(form)); });
+  bar('');
+}
+function estimateXlsx() {
+  const f = form, ids = Object.keys(cart).filter(P);
+  if (!ids.length) return toast(t('corpEmpty'));
+  const T = INV_T[lang] || INV_T.ru, d = new Date(), z = n => String(n).padStart(2, '0'), ds = `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}`;
+  const mk = parseFloat(String(f.markup || 0).replace(',', '.')) || 0;
+  const aoa = [['CYBERSPACE'], [CONFIG.phonePretty || CONFIG.phone, CONFIG.email], [], [t('estimate') + ' · ' + ds]];
+  if (f.company) aoa.push([T.company, f.company]);
+  if (f.name) aoa.push([t('person'), f.name]);
+  if (String(f.phone || '').replace(/\D/g, '').length > 5) aoa.push([T.phone, f.phone]);
+  if (f.project) aoa.push([t('project'), f.project]);
+  const mkRow = aoa.length; aoa.push([t('markup'), mk]);
+  aoa.push([]);
+  const head = aoa.length;
+  aoa.push([T.n, t('brandCol'), t('model'), T.name, T.qty, '', T.price + ', ₼', T.sum + ', ₼', t('clientPrice') + ', ₼', t('clientSum') + ', ₼']);
+  ids.forEach((id, k) => { const p = P(id); aoa.push([k + 1, p.brand || '', p.sku, nm(p), cart[id], t('unitPc'), p.final / 100, null, null, null]); });
+  const last = aoa.length;
+  aoa.push(['', '', '', '', '', '', T.total, null, '', null], [], [T.cur]);
+  const ws = XLSX.utils.aoa_to_sheet(aoa), M = '$B$' + (mkRow + 1);
+  let sum = 0, csum = 0;
+  for (let r = head + 1; r < last; r++) {
+    const q = aoa[r][4], pr = aoa[r][6], RR = r + 1; sum += q * pr; csum += q * pr * (1 + mk / 100);
+    ws['G' + RR].z = '0.00';
+    ws['H' + RR] = { t: 'n', f: `E${RR}*G${RR}`, v: q * pr, z: '0.00' };
+    ws['I' + RR] = { t: 'n', f: `ROUND(G${RR}*(1+${M}/100),2)`, v: +(pr * (1 + mk / 100)).toFixed(2), z: '0.00' };
+    ws['J' + RR] = { t: 'n', f: `E${RR}*I${RR}`, v: q * pr * (1 + mk / 100), z: '0.00' };
+  }
+  ws['H' + (last + 1)] = { t: 'n', f: `SUM(H${head + 2}:H${last})`, v: sum, z: '0.00' };
+  ws['J' + (last + 1)] = { t: 'n', f: `SUM(J${head + 2}:J${last})`, v: csum, z: '0.00' };
+  ws['!cols'] = [{ wch: 5 }, { wch: 16 }, { wch: 20 }, { wch: 58 }, { wch: 8 }, { wch: 5 }, { wch: 12 }, { wch: 13 }, { wch: 15 }, { wch: 16 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, t('estimate').slice(0, 31));
+  try { XLSX.writeFile(wb, `CYBERSPACE_smeta_${String(d.getFullYear()).slice(2)}${z(d.getMonth() + 1)}${z(d.getDate())}.xlsx`); }
+  catch (e) { toast((INV_T[lang] || INV_T.ru).browser); }
 }
 function setDel(v) { form.delivery = v; saveForm(); $('#d_delivery').classList.toggle('on', v === 'delivery'); $('#d_pickup').classList.toggle('on', v === 'pickup'); }
 function saveForm() {
@@ -864,7 +921,7 @@ function xlsxLib() {
   try { await xlsxLib(); await load(); } catch (e) { console.error(e); $('#app').innerHTML = '<div class="empty">⚠️ ' + t('err') + '</div>'; return; }
   if (isAdmin()) $('#adminBtn').style.display = '';
   if (isTester()) { D.products = ALL; }
-  if (!openInvoiceFromHash()) render();
+  if (!openInvoiceFromHash()) { if (location.hash === '#corp') route = { name: 'corp' }; render(); }
   window.addEventListener('hashchange', openInvoiceFromHash);
 })();
 </script>
