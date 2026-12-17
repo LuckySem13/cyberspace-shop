@@ -40,6 +40,13 @@ h3{font-size:16px;margin:14px 2px 8px}
 .brands{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .brand{background:#fff;border:1px solid var(--line);border-radius:14px;height:64px;display:grid;place-items:center;padding:8px;font-weight:800;color:var(--gray);text-align:center;font-size:14px;cursor:pointer}
 .brand img{max-width:100%;max-height:44px;object-fit:contain}
+.mq{overflow:hidden;position:relative;margin:0 -12px;padding:4px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq-t{display:flex;gap:10px;width:max-content;animation:mq linear infinite}
+.mq:hover .mq-t,.mq:active .mq-t{animation-play-state:paused}
+.mq-i{flex:none;width:104px;height:52px;background:#fff;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;padding:8px 12px;font-weight:800;font-size:13px;color:var(--gray);cursor:pointer;text-align:center;line-height:1.1}
+.mq-i img{max-width:100%;max-height:32px;object-fit:contain}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 5px))}}
+@media (prefers-reduced-motion:reduce){.mq-t{animation-duration:200s!important}}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .cat{border-radius:var(--r);min-height:104px;padding:12px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;box-shadow:0 4px 14px rgba(20,23,43,.12)}
 .cat .ic{font-size:26px}
@@ -345,13 +352,19 @@ function contactsHtml() {
     <a class="ct ${C.map ? '' : 'off'}" onclick="${C.map ? `openLink('${esc(C.map)}')` : `toast(t('soon'))`}"><span class="ci">${ICONS.mp}</span><b>${t('map')}</b><small>${C.map ? 'Google Maps' : t('soon')}</small></a>
   </div>`;
 }
+function marquee() {
+  const item = b => `<div class="mq-i" title="${esc(b.name)}" onclick="go('search',{q:'${esc(b.name).replace(/'/g, '')}'})">${b.logo ? `<img src="${esc(b.logo)}" alt="${esc(b.name)}" onerror="this.replaceWith(document.createTextNode('${esc(b.name).replace(/'/g, '')}'))">` : esc(b.name)}</div>`;
+  let list = D.brands.slice(); while (list.length < 8) list = list.concat(D.brands);
+  const row = list.map(item).join('');
+  return `<div class="mq"><div class="mq-t" style="animation-duration:${list.length * 2.6}s">${row}${row}</div></div>`;
+}
 function home() {
   const cnt = cid => D.products.filter(p => { const s = subOf(p); return s && s.cat_id === cid; }).length;
   const hot = D.products.filter(p => p.disc > 0).slice(0, 8);
   $('#app').innerHTML = `
     ${isTester() ? `<div class="box small" style="background:#f3e8ff;border:1px solid #c4b5fd">🧪 <b>${t('testerMode')}</b><br>${t('testerHint')}<button style="width:100%;margin-top:8px;background:#7c3aed;color:#fff" onclick="feedback()">💬 ${t('feedback')}</button></div>` : ''}
     <div class="search"><input id="q" placeholder="${t('search')}" onkeydown="if(event.key==='Enter')go('search',{q:this.value})"><button onclick="go('search',{q:$('#q').value})">🔎</button></div>
-    ${D.brands.length ? `<h2>${t('partners')}</h2><div class="brands">${D.brands.map(b => `<div class="brand" onclick="go('search',{q:'${esc(b.name).replace(/'/g, '')}'})">${b.logo ? `<img src="${b.logo}" alt="${esc(b.name)}">` : esc(b.name)}</div>`).join('')}</div>` : ''}
+    ${D.brands.length ? `<h2>${t('partners')}</h2>${marquee()}` : ''}
     <h2>${t('catalog')}</h2>
     <div class="cats">${D.cats.map(c => `<div class="cat" style="${catBg(c)}" onclick="go('cat',{id:${c.id}})"><span class="ic">${c.icon}</span><div><b>${esc(nm(c))}</b><br><small>${cnt(c.id)} ${t('items')}</small></div></div>`).join('')}</div>
     ${hot.length ? `<h2>🔥 ${t('hot')}</h2><div class="grid">${hot.map(card).join('')}</div>` : ''}
