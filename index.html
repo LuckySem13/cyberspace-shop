@@ -99,6 +99,17 @@ h3{font-size:16px;margin:14px 2px 8px}
 .sheet{background:var(--bg);width:100%;max-width:700px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
 .sheet .ph{border-radius:var(--r);padding:22px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;max-width:90vw}
+.inv{background:#fff;color:#111;padding:22px;border-radius:12px;font-size:13px}
+.inv-h{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid #111;padding-bottom:10px}
+.inv-h img{height:46px}.inv-co{text-align:right;font-size:12px;line-height:1.4}
+.inv h1{font-size:20px;text-align:center;margin:14px 0 10px}
+.inv table{width:100%;border-collapse:collapse}
+.inv-meta td{padding:3px 4px}.inv-meta td:nth-child(odd){color:#555;width:1%;white-space:nowrap}
+.inv-t{margin-top:12px}.inv-t th,.inv-t td{border:1px solid #999;padding:5px 6px;vertical-align:top}.inv-t th{background:#f1f1f1;font-size:12px}
+.inv .r{text-align:right;white-space:nowrap}
+.inv-s{display:flex;justify-content:space-between;gap:40px;margin-top:46px}.inv-s>div{flex:1;max-width:45%}
+.inv-s .ln{border-bottom:1px solid #111;height:30px}.inv-s small{color:#555;font-size:11px}
+@media print{body{background:#fff}header,.top,.bar,.noprint,#bar,.toast{display:none !important}#app{padding:0;max-width:none}.inv{padding:0;border-radius:0}}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
 .tabs button{white-space:nowrap;min-height:38px;background:#fff;border:1px solid var(--line)}
 .tabs button.on{background:var(--ink);color:#fff}
@@ -129,7 +140,7 @@ const initData = TG ? TG.initData : '';
 const I18N = {
   az: { search: 'Axtarış: ad, brend, artikul', partners: 'Tərəfdaşlarımız və distribyusiya etdiyimiz brendlər', catalog: 'Kataloq', all: 'Hamısı',
     items: 'məhsul', add: 'Səbətə', cart: 'Səbət', cartEmpty: 'Səbət boşdur', total: 'Cəmi', checkout: 'Sifarişi rəsmiləşdir', send: 'Sifariş et',
-    inStock: 'Stokda var', pcs: 'əd.', more: 'Daha çox göstər', onOrder: 'Sifarişlə', sku: 'Artikul', brand: 'Brend', name: 'Ad, soyad', phone: 'Telefon', company: 'Şirkət (istəyə görə)',
+    inStock: 'Stokda var', pcs: 'əd.', invoice: 'Qaimə', more: 'Daha çox göstər', onOrder: 'Sifarişlə', sku: 'Artikul', brand: 'Brend', name: 'Ad, soyad', phone: 'Telefon', company: 'Şirkət (istəyə görə)',
     delivery: 'Çatdırılma', pickup: 'Özün götür', address: 'Ünvan', comment: 'Şərh', contact: 'Bizimlə əlaqə', instagram: 'Instagram', call: 'Zəng et',
     email: 'E-poçt', map: 'Xəritə', soon: 'Tezliklə', myOrders: 'Sifarişlərim', noOrders: 'Hələ sifariş yoxdur', done: 'Sifariş №{id} qəbul olundu! Tezliklə sizinlə əlaqə saxlayacağıq.',
     toCart: 'Səbət: {n} əd. — {s}', nothing: 'Heç nə tapılmadı', back: 'Geri', fill: 'Ad və telefonu daxil edin', reopen: 'Mağazanı Telegram-dan yenidən açın.',
@@ -137,7 +148,7 @@ const I18N = {
     order: 'Sifariş', empty: 'Burada hələ məhsul yoxdur', openTg: 'Sifariş vermək üçün mağazanı Telegram-da açın.', hot: 'Endirimlər', sendVia: 'Sifarişi göndərin', copy: 'Mətni kopyala', copied: 'Kopyalandı', testerMode: 'Tester rejimi', testerHint: 'Gizli məhsullar «test» işarəsi ilə görünür. Sifarişləriniz TEST kimi qeyd olunur.', feedback: 'Tester rəyi', thanks: 'Təşəkkürlər! Mesajı göndərin, tezliklə sizinlə əlaqə saxlayacağıq.' },
   ru: { search: 'Поиск: название, бренд, артикул', partners: 'Наши партнёры и бренды, которые мы дистрибутируем', catalog: 'Каталог', all: 'Все',
     items: 'товаров', add: 'В корзину', cart: 'Корзина', cartEmpty: 'Корзина пуста', total: 'Итого', checkout: 'Оформить заказ', send: 'Оформить заказ',
-    inStock: 'В наличии', pcs: 'шт.', more: 'Показать ещё', onOrder: 'Под заказ', sku: 'Артикул', brand: 'Бренд', name: 'Имя и фамилия', phone: 'Телефон', company: 'Компания (необязательно)',
+    inStock: 'В наличии', pcs: 'шт.', invoice: 'Накладная', more: 'Показать ещё', onOrder: 'Под заказ', sku: 'Артикул', brand: 'Бренд', name: 'Имя и фамилия', phone: 'Телефон', company: 'Компания (необязательно)',
     delivery: 'Доставка', pickup: 'Самовывоз', address: 'Адрес', comment: 'Комментарий', contact: 'Связь с нами', instagram: 'Instagram', call: 'Позвонить',
     email: 'E-mail', map: 'Карта', soon: 'Скоро', myOrders: 'Мои заказы', noOrders: 'Заказов пока нет', done: 'Заказ №{id} принят! Мы скоро свяжемся с вами.',
     toCart: 'Корзина: {n} шт. — {s}', nothing: 'Ничего не найдено', back: 'Назад', fill: 'Укажите имя и телефон', reopen: 'Откройте магазин заново из Telegram.',
@@ -145,7 +156,7 @@ const I18N = {
     order: 'Заказ', empty: 'Здесь пока нет товаров', openTg: 'Чтобы оформить заказ, откройте магазин в Telegram.', hot: 'Скидки', sendVia: 'Отправьте заказ', copy: 'Скопировать текст', copied: 'Скопировано', testerMode: 'Режим тестера', testerHint: 'Скрытые товары видны с пометкой «тест». Ваши заказы помечаются как ТЕСТ.', feedback: 'Отзыв тестера', thanks: 'Спасибо! Отправьте сообщение, и мы скоро свяжемся с вами.' },
   en: { search: 'Search: name, brand, SKU', partners: 'Our partners and brands we distribute', catalog: 'Catalog', all: 'All',
     items: 'items', add: 'Add to cart', cart: 'Cart', cartEmpty: 'Your cart is empty', total: 'Total', checkout: 'Checkout', send: 'Order',
-    inStock: 'In stock', pcs: 'pcs', more: 'Show more', onOrder: 'On order', sku: 'SKU', brand: 'Brand', name: 'Full name', phone: 'Phone', company: 'Company (optional)',
+    inStock: 'In stock', pcs: 'pcs', invoice: 'Invoice', more: 'Show more', onOrder: 'On order', sku: 'SKU', brand: 'Brand', name: 'Full name', phone: 'Phone', company: 'Company (optional)',
     delivery: 'Delivery', pickup: 'Pickup', address: 'Address', comment: 'Comment', contact: 'Contact us', instagram: 'Instagram', call: 'Call us',
     email: 'E-mail', map: 'Map', soon: 'Coming soon', myOrders: 'My orders', noOrders: 'No orders yet', done: 'Order #{id} received! We will contact you shortly.',
     toCart: 'Cart: {n} pcs — {s}', nothing: 'Nothing found', back: 'Back', fill: 'Enter your name and phone', reopen: 'Please reopen the shop from Telegram.',
@@ -291,7 +302,7 @@ if (TG) TG.BackButton.onClick(back);
 
 function render() {
   if (!D) return;
-  const v = { home, cat, search: searchView, cart: cartView, admin: adminView }[route.name] || home;
+  const v = { home, cat, search: searchView, cart: cartView, admin: adminView, inv: invoiceView }[route.name] || home;
   v();
 }
 
@@ -430,19 +441,32 @@ function saveForm() {
   for (const k of ['name', 'phone', 'company', 'address', 'comment']) { const el = $('#f_' + k); if (el) form[k] = el.value; }
   localStorage.setItem('form', JSON.stringify(form));
 }
+let ORDER_NO = '';
+function newOrderNo() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `CS-${String(d.getFullYear()).slice(2)}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${Math.floor(Math.random() * 90 + 10)}`; }
+function b64u(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(escape(atob(s)))); }
+function invLink(inv) { return location.origin + location.pathname + '#inv=' + b64u(inv); }
+function cartInvoice() {
+  const f = form;
+  return { n: ORDER_NO, d: Date.now(), c: f.name || '', p: f.phone || '', co: f.company || '', a: f.address || '',
+    i: Object.entries(cart).filter(([id]) => P(id)).map(([id, q]) => { const p = P(id); return [p.sku, q, p.final]; }) };
+}
 function orderText() {
   const f = form, L = [];
-  L.push((isTester() ? '🧪 ТЕСТ · ' : '') + '🛒 CYBERSPACE — ' + t('order'));
+  if (!ORDER_NO) ORDER_NO = newOrderNo();
+  L.push((isTester() ? '🧪 ТЕСТ · ' : '') + '🛒 CYBERSPACE — ' + t('order') + ' № ' + ORDER_NO);
   Object.entries(cart).forEach(([id, q], i) => { const p = P(id); if (p) L.push(`${i + 1}. ${nm(p)} [${p.sku}] — ${q} × ${money(p.final)} = ${money(p.final * q)}`); });
   L.push('', `${t('total')}: ${money(cartSum())}`, '', `👤 ${f.name}`, `📞 ${f.phone}`);
   if (f.company) L.push(`🏢 ${f.company}`);
   L.push(`${f.delivery === 'pickup' ? '🏬 ' + t('pickup') : '🚚 ' + t('delivery')}${f.address ? ': ' + f.address : ''}`);
   if (f.comment) L.push(`💬 ${f.comment}`);
+  L.push('', '🧾 ' + t('invoice') + ': ' + invLink(cartInvoice()));
   return L.join('\n');
 }
 function sendOrder() {
   saveForm();
   if (!form.name || (String(form.phone).match(/\d/g) || []).length < 7) return toast(t('fill'));
+  ORDER_NO = newOrderNo();
   const text = orderText(), enc = encodeURIComponent(text);
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
   bg.onclick = e => { if (e.target === bg) bg.remove(); };
@@ -458,9 +482,112 @@ function feedback() { openLink(`https://wa.me/${CONFIG.whatsapp}?text=${encodeUR
 function copyText() { navigator.clipboard && navigator.clipboard.writeText(orderText()).then(() => toast(t('copied'))).catch(() => {}); }
 function sent(url) {
   if (TG && url.startsWith('https://t.me/')) TG.openTelegramLink(url); else openLink(url);
-  cart = {}; saveCart(); document.querySelectorAll('.sheet-bg').forEach(x => x.remove());
+  cart = {}; saveCart(); ORDER_NO = ''; document.querySelectorAll('.sheet-bg').forEach(x => x.remove());
   $('#app').innerHTML = `<div class="empty" style="color:var(--ink)"><div style="font-size:48px">✅</div><h2>${t('thanks')}</h2><button class="pri" onclick="go('home')">${t('catalog')}</button></div>`; bar('');
 }
+
+// ================= НАКЛАДНАЯ =================
+const INV_T = {
+  az: { title: 'Qaimə', no: 'Sifariş №', date: 'Tarix', client: 'Müştəri', phone: 'Telefon', company: 'Şirkət', address: 'Ünvan',
+    n: '№', sku: 'Artikul', name: 'Məhsulun adı', qty: 'Say', price: 'Qiymət', sum: 'Məbləğ', total: 'Cəmi', got: 'Təhvil aldı', gave: 'Təhvil verdi', fio: 'Ad, soyad', sign: 'İmza', print: 'Çap et / PDF', offer: 'Qiymət təklifi', xlsx: 'Qiymət təklifi (Excel)', browser: 'Brauzerdə aç', cur: 'Qiymətlər AZN ilə göstərilib' },
+  ru: { title: 'Накладная', no: 'Заказ №', date: 'Дата', client: 'Клиент', phone: 'Телефон', company: 'Компания', address: 'Адрес',
+    n: '№', sku: 'Артикул', name: 'Наименование', qty: 'Кол-во', price: 'Цена', sum: 'Сумма', total: 'Итого', got: 'Принял', gave: 'Отдал', fio: 'Имя, фамилия', sign: 'Подпись', print: 'Печать / PDF', offer: 'Ценовое предложение', xlsx: 'Ценовое предложение (Excel)', browser: 'Открыть в браузере', cur: 'Цены указаны в AZN' },
+  en: { title: 'Delivery note', no: 'Order No.', date: 'Date', client: 'Customer', phone: 'Phone', company: 'Company', address: 'Address',
+    n: 'No.', sku: 'SKU', name: 'Item', qty: 'Qty', price: 'Price', sum: 'Amount', total: 'Total', got: 'Received by', gave: 'Issued by', fio: 'Full name', sign: 'Signature', print: 'Print / PDF', offer: 'Price quotation', xlsx: 'Price quotation (Excel)', browser: 'Open in browser', cur: 'Prices are in AZN' } };
+function invoiceHtml(inv) {
+  const T = INV_T[lang] || INV_T.ru, bySku = {};
+  for (const p of ALL) bySku[p.sku] = p;
+  const d = new Date(inv.d || Date.now()), z = n => String(n).padStart(2, '0');
+  let total = 0;
+  const rows = (inv.i || []).map(([sku, q, pr], k) => { const p = bySku[sku]; const sum = pr * q; total += sum;
+    return `<tr><td>${k + 1}</td><td>${esc(sku)}</td><td>${esc(p ? nm(p) : (inv.names && inv.names[k]) || sku)}</td><td class="r">${q}</td><td class="r">${money(pr)}</td><td class="r">${money(sum)}</td></tr>`; }).join('');
+  return `<div class="inv" id="invDoc">
+    <div class="inv-h"><img src="${$('.logo') ? $('.logo').src : ''}" alt="CYBERSPACE"><div class="inv-co"><b>CYBERSPACE</b><br>${esc(CONFIG.phonePretty || CONFIG.phone)}<br>${esc(CONFIG.email)}</div></div>
+    <h1>${T.title}</h1>
+    <table class="inv-meta">
+      <tr><td>${T.no}</td><td><b>${esc(inv.n || '—')}</b></td><td>${T.date}</td><td>${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}</td></tr>
+      <tr><td>${T.client}</td><td colspan="3"><b>${esc(inv.c || '')}</b></td></tr>
+      <tr><td>${T.phone}</td><td colspan="3">${esc(inv.p || '')}</td></tr>
+      ${inv.co ? `<tr><td>${T.company}</td><td colspan="3">${esc(inv.co)}</td></tr>` : ''}
+      ${inv.a ? `<tr><td>${T.address}</td><td colspan="3">${esc(inv.a)}</td></tr>` : ''}
+    </table>
+    <table class="inv-t"><thead><tr><th>${T.n}</th><th>${T.sku}</th><th>${T.name}</th><th class="r">${T.qty}</th><th class="r">${T.price}</th><th class="r">${T.sum}</th></tr></thead>
+      <tbody>${rows}</tbody><tfoot><tr><td colspan="5" class="r"><b>${T.total}</b></td><td class="r"><b>${money(total)}</b></td></tr></tfoot></table>
+    <div class="inv-s">
+      <div><b>${T.got}</b><div class="ln"></div><small>${T.fio}</small><div class="ln"></div><small>${T.sign}</small></div>
+      <div><b>${T.gave}</b><div class="ln"></div><small>${T.fio}</small><div class="ln"></div><small>${T.sign}</small></div>
+    </div></div>`;
+}
+function offerXlsx(inv) {
+  const T = INV_T[lang] || INV_T.ru, bySku = {};
+  for (const p of ALL) bySku[p.sku] = p;
+  const d = new Date(), z = n => String(n).padStart(2, '0'), ds = `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}`;
+  const aoa = [['CYBERSPACE'], [CONFIG.phonePretty || CONFIG.phone, CONFIG.email, 'instagram.com/' + CONFIG.instagram.replace(/^.*instagram.com\//, '').replace(/\/$/, '')], [],
+    [T.offer + ' № ' + (inv.n || '')], [T.date, ds], [T.client, inv.c || ''], [T.phone, inv.p || '']];
+  if (inv.co) aoa.push([T.company, inv.co]);
+  aoa.push([]);
+  const head = aoa.length;
+  aoa.push([T.n, T.sku, T.name, T.qty, T.price + ', ₼', T.sum + ', ₼']);
+  (inv.i || []).forEach(([sku, q, pr], k) => { const p = bySku[sku]; aoa.push([k + 1, sku, p ? nm(p) : sku, q, pr / 100, null]); });
+  const last = aoa.length;
+  aoa.push(['', '', '', '', T.total, null], [], [T.cur]);
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  for (let r = head + 1; r < last; r++) { ws['F' + (r + 1)] = { t: 'n', f: `D${r + 1}*E${r + 1}`, v: (aoa[r][3] || 0) * (aoa[r][4] || 0), z: '0.00' }; ws['E' + (r + 1)].z = '0.00'; }
+  ws['F' + (last + 1)] = { t: 'n', f: `SUM(F${head + 2}:F${last})`, v: (inv.i || []).reduce((s, x) => s + x[1] * x[2] / 100, 0), z: '0.00' };
+  ws['!cols'] = [{ wch: 6 }, { wch: 18 }, { wch: 60 }, { wch: 9 }, { wch: 12 }, { wch: 14 }];
+  ws['!merges'] = [{ s: { r: 3, c: 0 }, e: { r: 3, c: 5 } }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, T.offer.slice(0, 31));
+  try { XLSX.writeFile(wb, `CYBERSPACE_offer_${String(inv.n || ds).replace(/[^\w.-]/g, '_')}.xlsx`); }
+  catch (e) { toast(T.browser); if (TG) openLink(invLink(inv)); }
+}
+let INV = null;
+function invoiceView() {
+  bar('');
+  const inv = route.inv || INV;
+  if (!inv) { $('#app').innerHTML = '<div class="empty">—</div>'; return; }
+  const T = INV_T[lang] || INV_T.ru;
+  $('#app').innerHTML = `<div class="noprint" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+    <button class="pri" style="flex:1" onclick="window.print()">🖨 ${T.print}</button>
+    <button class="pri" style="flex:1;background:#1d6f42" onclick="offerXlsx(route.inv||INV)">📊 ${T.xlsx}</button>
+    ${TG ? `<button style="flex:1" onclick="openLink(invLink(route.inv||INV))">🌐 ${T.browser}</button>` : ''}
+    <button onclick="go('home')">✕</button></div>${invoiceHtml(inv)}`;
+}
+function openInvoiceFromHash() {
+  const m = location.hash.match(/^#inv=([A-Za-z0-9_-]+)/);
+  if (!m) return false;
+  try { INV = unb64u(m[1]); go('inv', { inv: INV }, false); return true; } catch (e) { return false; }
+}
+// ручное составление накладной в админке
+const AI = { n: '', c: '', p: '', co: '', items: [] };
+function admInvoice() {
+  if (!AI.n) AI.n = newOrderNo();
+  const q = A.invq || '', hits = q.length > 1 ? ALL.filter(p => [p.sku, p.ru, p.az, p.en].some(x => String(x || '').toLowerCase().includes(q.toLowerCase()))).slice(0, 15) : [];
+  const sum = AI.items.reduce((s, it) => s + it[1] * it[2], 0);
+  $('#adm').innerHTML = `<div class="box small">Ссылка на накладную приходит в каждом заказе из WhatsApp (строка «🧾 Накладная»). Здесь можно составить накладную вручную или открыть по ссылке.</div>
+    <div class="box"><label style="margin-top:0">Ссылка из заказа</label><div style="display:flex;gap:6px"><input id="inv_link" placeholder="https://…#inv=…"><button onclick="invFromLink()">Открыть</button></div></div>
+    <div class="box">
+      <label style="margin-top:0">Номер заказа</label><input id="ai_n" value="${esc(AI.n)}" oninput="AI.n=this.value">
+      <label>Клиент</label><input id="ai_c" value="${esc(AI.c)}" oninput="AI.c=this.value">
+      <label>Телефон клиента</label><input id="ai_p" type="tel" value="${esc(AI.p || '+994 ')}" oninput="AI.p=this.value">
+      <label>Компания</label><input id="ai_co" value="${esc(AI.co)}" oninput="AI.co=this.value">
+    </div>
+    <div class="box"><b>Товары</b>
+      ${AI.items.map((it, k) => { const p = ALL.find(x => x.sku === it[0]);
+        return `<div class="line"><div class="grow small"><b>${esc(it[0])}</b> ${esc(p ? p.ru : '')}</div>
+          <input style="width:64px" inputmode="numeric" value="${it[1]}" onchange="AI.items[${k}][1]=Math.max(1,+this.value||1);admInvoice()">
+          <input style="width:84px" inputmode="decimal" value="${(it[2] / 100).toFixed(2)}" onchange="AI.items[${k}][2]=Math.round((parseFloat(String(this.value).replace(',','.'))||0)*100);admInvoice()">
+          <button class="ghost" onclick="AI.items.splice(${k},1);admInvoice()">✕</button></div>`; }).join('') || '<div class="small muted">Пока пусто</div>'}
+      <div class="line"><b class="grow">Итого</b><b>${money(sum)}</b></div>
+      <label>Добавить товар (артикул или название)</label><input id="ai_q" value="${esc(q)}" oninput="A.invq=this.value;clearTimeout(window._iq);window._iq=setTimeout(()=>{admInvoice();const e=$('#ai_q');e.focus();e.setSelectionRange(e.value.length,e.value.length)},300)">
+      ${hits.map(p => `<div class="line" style="cursor:pointer" onclick="invAdd('${esc(p.sku)}')"><div class="grow small"><b>${esc(p.sku)}</b> ${esc(p.ru)}</div><span class="small">${money(p.final)}</span></div>`).join('')}
+    </div>
+    <button class="pri" style="width:100%" onclick="invOpen()">🧾 Открыть накладную</button>
+    <button class="pri" style="width:100%;margin-top:8px;background:#1d6f42" onclick="if(!AI.items.length)return toast('Добавьте товары');offerXlsx({n:AI.n,c:AI.c,p:AI.p,co:AI.co,i:AI.items})">📊 Ценовое предложение (Excel)</button>
+    <button class="ghost" style="width:100%;margin-top:8px" onclick="Object.assign(AI,{n:newOrderNo(),c:'',p:'',co:'',items:[]});admInvoice()">Новая накладная</button>`;
+}
+function invAdd(sku) { const p = ALL.find(x => x.sku === sku); const ex = AI.items.find(x => x[0] === sku); if (ex) ex[1]++; else AI.items.push([sku, 1, p ? p.final : 0]); A.invq = ''; admInvoice(); }
+function invOpen() { if (!AI.items.length) return toast('Добавьте товары'); INV = { n: AI.n, d: Date.now(), c: AI.c, p: AI.p, co: AI.co, i: AI.items.map(x => x.slice()) }; go('inv', { inv: INV }); }
+function invFromLink() { const m = String($('#inv_link').value).match(/#inv=([A-Za-z0-9_-]+)/); if (!m) return toast('Неверная ссылка'); try { INV = unb64u(m[1]); go('inv', { inv: INV }); } catch (e) { toast('Неверная ссылка'); } }
 
 // ================= АДМИНКА И ТЕСТЕРЫ =================
 const UID = (TG && TG.initDataUnsafe && TG.initDataUnsafe.user && TG.initDataUnsafe.user.id) || 0;
@@ -537,9 +664,10 @@ async function adminView() {
   bar('');
   if (!isAdmin()) { $('#app').innerHTML = '<div class="empty">⛔</div>'; return; }
   if (!localStorage.getItem(TOKEN_KEY)) return tokenView();
-  const tabs = [['products', '🏷 Товары'], ['add', '➕ Добавить'], ['disc', '🔥 Скидки'], ['excel', '📥 Excel'], ['brands', '🏢 Бренды'], ['testers', '🧪 Тестеры'], ['settings', '⚙️ Настройки']];
+  const tabs = [['products', '🏷 Товары'], ['add', '➕ Добавить'], ['disc', '🔥 Скидки'], ['excel', '📥 Excel'], ['brands', '🏢 Бренды'], ['testers', '🧪 Тестеры'], ['settings', '⚙️ Настройки'], ['inv', '🧾 Накладная']];
   $('#app').innerHTML = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${A.tab === k ? 'on' : ''}" onclick="A.tab='${k}';adminView()">${n}</button>`).join('')}</div><div id="adm"><div class="empty">Загружаю данные из GitHub…</div></div>`;
   try {
+    if (A.tab === 'inv') return admInvoice();
     if (!SHA) await adminReload();
     ({ products: admProducts, add: admAdd, disc: admDisc, excel: admExcel, brands: admBrands, testers: admTesters, settings: admSettings })[A.tab]();
   } catch (e) { $('#adm').innerHTML = `<div class="box err">Ошибка: ${esc(e.message)}</div><button onclick="localStorage.removeItem('${TOKEN_KEY}');SHA=null;adminView()">Ввести токен заново</button>`; }
@@ -736,7 +864,8 @@ function xlsxLib() {
   try { await xlsxLib(); await load(); } catch (e) { console.error(e); $('#app').innerHTML = '<div class="empty">⚠️ ' + t('err') + '</div>'; return; }
   if (isAdmin()) $('#adminBtn').style.display = '';
   if (isTester()) { D.products = ALL; }
-  render();
+  if (!openInvoiceFromHash()) render();
+  window.addEventListener('hashchange', openInvoiceFromHash);
 })();
 </script>
 </body>
