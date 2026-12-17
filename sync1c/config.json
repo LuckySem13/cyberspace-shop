@@ -1,0 +1,20 @@
+{
+  "_comment": "Настройки синхронизации с 1С через OData. Адрес, логин и пароль сюда НЕ писать: они хранятся в GitHub Secrets (ONEC_URL, ONEC_USER, ONEC_PASSWORD).",
+  "nomenclature": "Catalog_Номенклатура",
+  "sku_field": "Артикул",
+  "name_field": "Description",
+  "price_entity": "InformationRegister_ЦеныНоменклатуры_RecordType/SliceLast()",
+  "price_item_field": "Номенклатура_Key",
+  "price_value_field": "Цена",
+  "price_type_field": "ВидЦен_Key",
+  "price_type_key": "",
+  "stock_entity": "AccumulationRegister_ТоварыНаСкладах/Balance()",
+  "stock_item_field": "Номенклатура_Key",
+  "stock_value_field": "ВНаличииBalance",
+  "stock_warehouse_field": "Склад_Key",
+  "warehouse_keys": [],
+  "update_prices": true,
+  "update_stock": true,
+  "collect_new_items": true,
+  "min_match_share": 0.5
+}
