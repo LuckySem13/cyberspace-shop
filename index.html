@@ -444,9 +444,9 @@ function corpView() {
   $('#app').innerHTML = `<h2>💼 ${t('corp')}</h2><div class="box small">${t('corpHint')}</div>
     ${ids.length ? `<div class="box">${ids.map(id => { const p = P(id);
       return `<div class="line" id="pc${p.id}"><div class="th"><div style="${p.img ? `background-image:url('${p.img}')` : ''}"></div></div>
-      <div class="grow"><div class="small" style="font-weight:600">${esc(nm(p))}</div><div class="small muted">${esc(p.sku)} · ${money(p.final)} × ${cart[id]} = <b>${money(p.final * cart[id])}</b></div></div>
+      <div class="grow"><div class="small" style="font-weight:600">${esc(nm(p))}</div><div class="small muted">${esc(p.sku)} · <span class="mkp" data-c="${p.final}" data-q="${cart[id]}">${mkLine(p.final, cart[id])}</span></div></div>
       <div class="act" style="width:150px">${actHtml(p)}</div></div>`; }).join('')}
-      <div class="line"><b class="grow">${t('total')}</b><b class="price">${money(cartSum())}</b></div></div>
+      <div class="line"><b class="grow">${t('total')}</b><b class="price" id="mkTot">${money(mkSum())}</b></div></div>
     <div class="box">
       <label style="margin-top:0">${t('company')}</label><input id="f_company" value="${esc(f.company || '')}">
       <label>${t('person')}</label><input id="f_name" value="${esc(f.name || '')}">
@@ -458,14 +458,18 @@ function corpView() {
     <button class="pri" style="width:100%;margin-top:8px" onclick="offerXlsx(cartOffer())">📄 ${(INV_T[lang] || INV_T.ru).xlsx}</button>
     ${TG ? `<button class="ghost" style="width:100%;margin-top:8px" onclick="openLink(location.origin+location.pathname+'#corp')">🌐 ${(INV_T[lang] || INV_T.ru).browser}</button>` : ''}`
     : `<div class="empty">🛒<br>${t('corpEmpty')}<br><br><button class="pri" onclick="go('home')">${t('catalog')}</button></div>`}`;
-  document.querySelectorAll('.box input').forEach(el => el.oninput = () => { for (const k of ['name', 'phone', 'company', 'project', 'markup']) { const e = $('#f_' + k); if (e) form[k] = e.value; } localStorage.setItem('form', JSON.stringify(form)); });
+  document.querySelectorAll('.box input').forEach(el => el.oninput = () => { for (const k of ['name', 'phone', 'company', 'project', 'markup']) { const e = $('#f_' + k); if (e) form[k] = e.value; } localStorage.setItem('form', JSON.stringify(form)); mkRefresh(); });
   bar('');
 }
+const mkPrice = c => Math.round(c * (1 + mkp() / 100));
+const mkLine = (c, q) => `${money(mkPrice(c))} × ${q} = <b>${money(mkPrice(c) * q)}</b>`;
+const mkSum = () => Object.keys(cart).filter(P).reduce((s, id) => s + mkPrice(P(id).final) * cart[id], 0);
+function mkRefresh() { document.querySelectorAll('.mkp').forEach(e => e.innerHTML = mkLine(+e.dataset.c, +e.dataset.q)); const tt = $('#mkTot'); if (tt) tt.textContent = money(mkSum()); }
 const mkp = () => parseFloat(String(form.markup || 0).replace(',', '.').replace(/[^\d.-]/g, '')) || 0;
 function cartOffer() {
   const ids = Object.keys(cart).filter(P);
   if (!ids.length) return null;
-  return { n: newOrderNo(), c: form.name || '', p: String(form.phone || '').replace(/\D/g, '').length > 5 ? form.phone : '', co: form.company || '', a: form.project || '', i: ids.map(id => [P(id).sku, cart[id], Math.round(P(id).final * (1 + mkp() / 100))]) };
+  return { n: newOrderNo(), c: form.name || '', p: String(form.phone || '').replace(/\D/g, '').length > 5 ? form.phone : '', co: form.company || '', a: form.project || '', i: ids.map(id => [P(id).sku, cart[id], mkPrice(P(id).final)]) };
 }
 function estimateXlsx(src) {
   if (!src) {
@@ -483,25 +487,21 @@ function estimateXlsx(src) {
   if (f.name) aoa.push([t('person'), f.name]);
   if (String(f.phone || '').replace(/\D/g, '').length > 5) aoa.push([T.phone, f.phone]);
   if (f.project) aoa.push([t('project'), f.project]);
-  const mkRow = aoa.length; aoa.push([t('markup'), mk]);
   aoa.push([]);
   const head = aoa.length;
-  aoa.push([T.n, t('brandCol'), t('model'), T.name, T.qty, '', T.price + ', ₼', T.sum + ', ₼', t('clientPrice') + ', ₼', t('clientSum') + ', ₼']);
-  its.forEach(([sku, q], k) => { const p = bySku[sku]; aoa.push([k + 1, p.brand || '', p.sku, nm(p), q, t('unitPc'), p.final / 100, null, null, null]); });
+  aoa.push([T.n, t('brandCol'), t('model'), T.name, T.qty, '', T.price + ', ₼', T.sum + ', ₼']);
+  its.forEach(([sku, q], k) => { const p = bySku[sku]; aoa.push([k + 1, p.brand || '', p.sku, nm(p), q, t('unitPc'), Math.round(p.final * (1 + mk / 100)) / 100, null]); });
   const last = aoa.length;
-  aoa.push(['', '', '', '', '', '', T.total, null, '', null], [], [T.cur]);
-  const ws = XLSX.utils.aoa_to_sheet(aoa), M = '$B$' + (mkRow + 1);
-  let sum = 0, csum = 0;
+  aoa.push(['', '', '', '', '', '', T.total, null], [], [T.cur]);
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  let sum = 0;
   for (let r = head + 1; r < last; r++) {
-    const q = aoa[r][4], pr = aoa[r][6], RR = r + 1; sum += q * pr; csum += q * pr * (1 + mk / 100);
+    const q = aoa[r][4], pr = aoa[r][6], RR = r + 1; sum += q * pr;
     ws['G' + RR].z = '0.00';
     ws['H' + RR] = { t: 'n', f: `E${RR}*G${RR}`, v: q * pr, z: '0.00' };
-    ws['I' + RR] = { t: 'n', f: `ROUND(G${RR}*(1+${M}/100),2)`, v: +(pr * (1 + mk / 100)).toFixed(2), z: '0.00' };
-    ws['J' + RR] = { t: 'n', f: `E${RR}*I${RR}`, v: q * pr * (1 + mk / 100), z: '0.00' };
   }
   ws['H' + (last + 1)] = { t: 'n', f: `SUM(H${head + 2}:H${last})`, v: sum, z: '0.00' };
-  ws['J' + (last + 1)] = { t: 'n', f: `SUM(J${head + 2}:J${last})`, v: csum, z: '0.00' };
-  ws['!cols'] = [{ wch: 5 }, { wch: 16 }, { wch: 20 }, { wch: 58 }, { wch: 8 }, { wch: 5 }, { wch: 12 }, { wch: 13 }, { wch: 15 }, { wch: 16 }];
+  ws['!cols'] = [{ wch: 5 }, { wch: 16 }, { wch: 20 }, { wch: 58 }, { wch: 8 }, { wch: 5 }, { wch: 12 }, { wch: 13 }];
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, t('estimate').slice(0, 31));
   try { XLSX.writeFile(wb, `CYBERSPACE_smeta_${String(d.getFullYear()).slice(2)}${z(d.getMonth() + 1)}${z(d.getDate())}.xlsx`); }
   catch (e) { toast((INV_T[lang] || INV_T.ru).browser); }
