@@ -22,8 +22,10 @@ label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
 .top img.logo{height:34px;cursor:pointer}
 .top .sp{flex:1}
 .langs{display:flex;background:#eceef7;border-radius:10px;padding:3px}
-.langs button{min-height:30px;padding:0 9px;border-radius:8px;background:transparent;font-size:13px}
-.langs button.on{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.langs button{min-height:30px;padding:0 7px;border-radius:8px;background:transparent;display:grid;place-items:center}
+.langs svg{width:26px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12);display:block;opacity:.55}
+.langs button.on svg{opacity:1}
+.langs button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .icon-btn{min-height:40px;width:40px;padding:0;display:grid;place-items:center;font-size:18px;position:relative;background:#eceef7}
 .badge{position:absolute;top:-4px;right:-4px;background:var(--hot);color:#fff;border-radius:9px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 4px}
 main{padding:12px 12px 100px;max-width:900px;margin:0 auto}
@@ -107,6 +109,7 @@ td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
   <img class="logo" src="data:image/png;base64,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" alt="CYBERSPACE" onclick="go('home')">
   <div class="sp"></div>
   <div class="langs" id="langs"></div>
+  <button class="icon-btn" id="adminBtn" style="display:none" onclick="go('admin')" title="Admin">⚙️</button>
   <button class="icon-btn" onclick="go('cart')" title="Cart">🛒<span class="badge" id="cartBadge" style="display:none"></span></button>
 </div>
 <main id="app"><div class="empty">…</div></main>
@@ -124,7 +127,7 @@ const I18N = {
     email: 'E-poçt', map: 'Xəritə', soon: 'Tezliklə', myOrders: 'Sifarişlərim', noOrders: 'Hələ sifariş yoxdur', done: 'Sifariş №{id} qəbul olundu! Tezliklə sizinlə əlaqə saxlayacağıq.',
     toCart: 'Səbət: {n} əd. — {s}', nothing: 'Heç nə tapılmadı', back: 'Geri', fill: 'Ad və telefonu daxil edin', reopen: 'Mağazanı Telegram-dan yenidən açın.',
     limit: 'Çox sifariş. Bir az sonra yenidən cəhd edin.', err: 'Xəta. Yenidən cəhd edin.', added: 'Səbətə əlavə olundu', discount: 'Endirim', subtotal: 'Məbləğ',
-    order: 'Sifariş', empty: 'Burada hələ məhsul yoxdur', openTg: 'Sifariş vermək üçün mağazanı Telegram-da açın.', hot: 'Endirimlər', sendVia: 'Sifarişi göndərin', copy: 'Mətni kopyala', copied: 'Kopyalandı', thanks: 'Təşəkkürlər! Mesajı göndərin, tezliklə sizinlə əlaqə saxlayacağıq.' },
+    order: 'Sifariş', empty: 'Burada hələ məhsul yoxdur', openTg: 'Sifariş vermək üçün mağazanı Telegram-da açın.', hot: 'Endirimlər', sendVia: 'Sifarişi göndərin', copy: 'Mətni kopyala', copied: 'Kopyalandı', testerMode: 'Tester rejimi', testerHint: 'Gizli məhsullar «test» işarəsi ilə görünür. Sifarişləriniz TEST kimi qeyd olunur.', feedback: 'Tester rəyi', thanks: 'Təşəkkürlər! Mesajı göndərin, tezliklə sizinlə əlaqə saxlayacağıq.' },
   ru: { search: 'Поиск: название, бренд, артикул', partners: 'Наши партнёры и бренды, которые мы дистрибутируем', catalog: 'Каталог', all: 'Все',
     items: 'товаров', add: 'В корзину', cart: 'Корзина', cartEmpty: 'Корзина пуста', total: 'Итого', checkout: 'Оформить заказ', send: 'Оформить заказ',
     inStock: 'В наличии', onOrder: 'Под заказ', sku: 'Артикул', brand: 'Бренд', name: 'Имя и фамилия', phone: 'Телефон', company: 'Компания (необязательно)',
@@ -132,7 +135,7 @@ const I18N = {
     email: 'E-mail', map: 'Карта', soon: 'Скоро', myOrders: 'Мои заказы', noOrders: 'Заказов пока нет', done: 'Заказ №{id} принят! Мы скоро свяжемся с вами.',
     toCart: 'Корзина: {n} шт. — {s}', nothing: 'Ничего не найдено', back: 'Назад', fill: 'Укажите имя и телефон', reopen: 'Откройте магазин заново из Telegram.',
     limit: 'Слишком много заказов. Попробуйте позже.', err: 'Ошибка. Попробуйте ещё раз.', added: 'Добавлено в корзину', discount: 'Скидка', subtotal: 'Сумма',
-    order: 'Заказ', empty: 'Здесь пока нет товаров', openTg: 'Чтобы оформить заказ, откройте магазин в Telegram.', hot: 'Скидки', sendVia: 'Отправьте заказ', copy: 'Скопировать текст', copied: 'Скопировано', thanks: 'Спасибо! Отправьте сообщение, и мы скоро свяжемся с вами.' },
+    order: 'Заказ', empty: 'Здесь пока нет товаров', openTg: 'Чтобы оформить заказ, откройте магазин в Telegram.', hot: 'Скидки', sendVia: 'Отправьте заказ', copy: 'Скопировать текст', copied: 'Скопировано', testerMode: 'Режим тестера', testerHint: 'Скрытые товары видны с пометкой «тест». Ваши заказы помечаются как ТЕСТ.', feedback: 'Отзыв тестера', thanks: 'Спасибо! Отправьте сообщение, и мы скоро свяжемся с вами.' },
   en: { search: 'Search: name, brand, SKU', partners: 'Our partners and brands we distribute', catalog: 'Catalog', all: 'All',
     items: 'items', add: 'Add to cart', cart: 'Cart', cartEmpty: 'Your cart is empty', total: 'Total', checkout: 'Checkout', send: 'Order',
     inStock: 'In stock', onOrder: 'On order', sku: 'SKU', brand: 'Brand', name: 'Full name', phone: 'Phone', company: 'Company (optional)',
@@ -140,7 +143,7 @@ const I18N = {
     email: 'E-mail', map: 'Map', soon: 'Coming soon', myOrders: 'My orders', noOrders: 'No orders yet', done: 'Order #{id} received! We will contact you shortly.',
     toCart: 'Cart: {n} pcs — {s}', nothing: 'Nothing found', back: 'Back', fill: 'Enter your name and phone', reopen: 'Please reopen the shop from Telegram.',
     limit: 'Too many orders. Try again later.', err: 'Error. Please try again.', added: 'Added to cart', discount: 'Discount', subtotal: 'Subtotal',
-    order: 'Order', empty: 'No products here yet', openTg: 'Open the shop in Telegram to place an order.', hot: 'Sale', sendVia: 'Send your order', copy: 'Copy text', copied: 'Copied', thanks: 'Thank you! Send the message and we will contact you shortly.' },
+    order: 'Order', empty: 'No products here yet', openTg: 'Open the shop in Telegram to place an order.', hot: 'Sale', sendVia: 'Send your order', copy: 'Copy text', copied: 'Copied', testerMode: 'Tester mode', testerHint: 'Hidden products are shown with a “test” tag. Your orders are marked TEST.', feedback: 'Tester feedback', thanks: 'Thank you! Send the message and we will contact you shortly.' },
 };
 const ST = { new: { ru: '🆕 Новый', az: '🆕 Yeni', en: '🆕 New' }, confirmed: { ru: '👍 Подтверждён', az: '👍 Təsdiqləndi', en: '👍 Confirmed' },
   paid: { ru: '💳 Оплачен', az: '💳 Ödənilib', en: '💳 Paid' }, shipped: { ru: '🚚 Отправлен', az: '🚚 Göndərildi', en: '🚚 Shipped' },
@@ -192,46 +195,65 @@ const CONFIG = {
   telegram: '',                 // username менеджера в Telegram без @, например 'cyberspace_sales' (пусто = кнопки нет)
   map: '',                      // ссылка на Google Maps; пусто = «Скоро»
   file: 'products.xlsx',        // файл с товарами в этой же папке
+  admins: [210353794],          // Telegram ID админов (видят кнопку ⚙️)
+  repo: 'LuckySem13/cyberspace-shop', // репозиторий GitHub, куда админка сохраняет изменения
+  branch: 'main',
 };
-const CATALOG = [{"code":"electrical","icon":"⚡","sort":0,"color":"#F5A623","dark":"#3a2600","name":{"ru":"Электрика","az":"Elektrik","en":"Electrical"},"subcategories":[{"code":"breakers","name":{"ru":"Автоматы","az":"Avtomat açarlar","en":"Circuit breakers"}},{"code":"rcd","name":{"ru":"УЗО и дифавтоматы","az":"Diferensial avtomatlar","en":"RCD / RCBO"}},{"code":"terminals","name":{"ru":"Клеммы","az":"Klemmlər","en":"Terminals"}},{"code":"cable","name":{"ru":"Кабель и провод","az":"Kabel və naqil","en":"Cable & wire"}},{"code":"boxes","name":{"ru":"Щиты и боксы","az":"Elektrik qutuları","en":"Enclosures & boxes"}},{"code":"sockets","name":{"ru":"Розетки и выключатели","az":"Rozetka və açarlar","en":"Sockets & switches"}},{"code":"lighting","name":{"ru":"Освещение","az":"İşıqlandırma","en":"Lighting"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"it","icon":"💻","sort":1,"color":"#2F80ED","dark":"#061a3a","name":{"ru":"IT","az":"İT","en":"IT"},"subcategories":[{"code":"pc","name":{"ru":"Компьютеры","az":"Kompüterlər","en":"Computers"}},{"code":"laptops","name":{"ru":"Ноутбуки","az":"Noutbuklar","en":"Laptops"}},{"code":"servers","name":{"ru":"Серверы","az":"Serverlər","en":"Servers"}},{"code":"storage","name":{"ru":"СХД и диски","az":"Yaddaş qurğuları","en":"Storage & drives"}},{"code":"monitors","name":{"ru":"Мониторы","az":"Monitorlar","en":"Monitors"}},{"code":"peripherals","name":{"ru":"Периферия","az":"Periferiya","en":"Peripherals"}},{"code":"ups","name":{"ru":"ИБП","az":"UPS","en":"UPS"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"datacenter","icon":"🗄","sort":2,"color":"#00B8A9","dark":"#00302b","name":{"ru":"Дата-центр","az":"Data mərkəzi","en":"Data center"},"subcategories":[{"code":"racks","name":{"ru":"Серверные шкафы и стойки","az":"Server şkafları","en":"Racks & cabinets"}},{"code":"pdu","name":{"ru":"PDU","az":"PDU","en":"PDU"}},{"code":"cooling","name":{"ru":"Охлаждение","az":"Soyutma","en":"Cooling"}},{"code":"cabling","name":{"ru":"Структурированная кабельная система","az":"Struktur kabel sistemi","en":"Structured cabling"}},{"code":"monitoring","name":{"ru":"Мониторинг среды","az":"Mühit monitorinqi","en":"Environment monitoring"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"network","icon":"🌐","sort":3,"color":"#7B61FF","dark":"#1a0f45","name":{"ru":"Сетевое оборудование","az":"Şəbəkə avadanlığı","en":"Networking"},"subcategories":[{"code":"switches","name":{"ru":"Коммутаторы","az":"Kommutatorlar","en":"Switches"}},{"code":"routers","name":{"ru":"Маршрутизаторы","az":"Marşrutizatorlar","en":"Routers"}},{"code":"wifi","name":{"ru":"Wi-Fi точки доступа","az":"Wi-Fi giriş nöqtələri","en":"Wi-Fi access points"}},{"code":"firewalls","name":{"ru":"Межсетевые экраны","az":"Firewall","en":"Firewalls"}},{"code":"sfp","name":{"ru":"SFP-модули","az":"SFP modulları","en":"SFP modules"}},{"code":"patch","name":{"ru":"Патч-корды и панели","az":"Patch-kord və panellər","en":"Patch cords & panels"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"cctv","icon":"📹","sort":4,"color":"#EB5757","dark":"#3d0a0a","name":{"ru":"Видеонаблюдение","az":"Videomüşahidə","en":"CCTV cameras"},"subcategories":[{"code":"ip","name":{"ru":"IP-камеры","az":"IP kameralar","en":"IP cameras"}},{"code":"analog","name":{"ru":"Аналоговые камеры","az":"Analoq kameralar","en":"Analog cameras"}},{"code":"nvr","name":{"ru":"Видеорегистраторы","az":"Videoqeydiyyatçılar","en":"NVR / DVR"}},{"code":"ptz","name":{"ru":"PTZ-камеры","az":"PTZ kameralar","en":"PTZ cameras"}},{"code":"accessories","name":{"ru":"Аксессуары","az":"Aksesuarlar","en":"Accessories"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"security","icon":"🛡","sort":5,"color":"#27AE60","dark":"#06301a","name":{"ru":"Системы безопасности","az":"Təhlükəsizlik sistemləri","en":"Security systems"},"subcategories":[{"code":"access","name":{"ru":"Контроль доступа","az":"Giriş nəzarəti","en":"Access control"}},{"code":"intercom","name":{"ru":"Домофоны","az":"Domofonlar","en":"Intercoms"}},{"code":"alarm","name":{"ru":"Охранная сигнализация","az":"Mühafizə siqnalizasiyası","en":"Intrusion alarm"}},{"code":"locks","name":{"ru":"Электрозамки","az":"Elektrik qıfılları","en":"Electric locks"}},{"code":"turnstiles","name":{"ru":"Турникеты и шлагбаумы","az":"Turniket və şlaqbaumlar","en":"Turnstiles & barriers"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"fire","icon":"🔥","sort":6,"color":"#FF5A1F","dark":"#401400","name":{"ru":"Пожарная безопасность","az":"Yanğın təhlükəsizliyi","en":"Fire safety"},"subcategories":[{"code":"detectors","name":{"ru":"Извещатели","az":"Detektorlar","en":"Detectors"}},{"code":"panels","name":{"ru":"Пожарные панели","az":"Yanğın panelləri","en":"Fire alarm panels"}},{"code":"sirens","name":{"ru":"Оповещатели","az":"Siren və xəbərdarediciler","en":"Sounders & beacons"}},{"code":"extinguishers","name":{"ru":"Огнетушители","az":"Yanğınsöndürənlər","en":"Extinguishers"}},{"code":"suppression","name":{"ru":"Пожаротушение","az":"Yanğınsöndürmə sistemləri","en":"Suppression systems"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"mechanics","icon":"⚙️","sort":7,"color":"#8E9AAF","dark":"#1c2230","name":{"ru":"Механика","az":"Mexanika","en":"Mechanics"},"subcategories":[{"code":"fasteners","name":{"ru":"Крепёж","az":"Bərkidicilər","en":"Fasteners"}},{"code":"tools","name":{"ru":"Инструмент","az":"Alətlər","en":"Tools"}},{"code":"bearings","name":{"ru":"Подшипники","az":"Podşipniklər","en":"Bearings"}},{"code":"trays","name":{"ru":"Кабельные лотки","az":"Kabel lotokları","en":"Cable trays"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"automation","icon":"🤖","sort":8,"color":"#E056FD","dark":"#2e0a36","name":{"ru":"Автоматика","az":"Avtomatika","en":"Automation"},"subcategories":[{"code":"plc","name":{"ru":"Контроллеры (ПЛК)","az":"Kontrollerlər (PLC)","en":"PLC controllers"}},{"code":"relays","name":{"ru":"Реле","az":"Relelər","en":"Relays"}},{"code":"contactors","name":{"ru":"Контакторы","az":"Kontaktorlar","en":"Contactors"}},{"code":"sensors","name":{"ru":"Датчики","az":"Sensorlar","en":"Sensors"}},{"code":"drives","name":{"ru":"Частотные преобразователи","az":"Tezlik çeviriciləri","en":"Drives / VFD"}},{"code":"psu","name":{"ru":"Блоки питания","az":"Qida blokları","en":"Power supplies"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]}];
+const CATALOG = [{"code":"electrical","icon":"⚡","sort":0,"color":"#F5A623","dark":"#3a2600","name":{"ru":"Электрика","az":"Elektrik","en":"Electrical"},"subcategories":[{"code":"breakers","name":{"ru":"Автоматы","az":"Avtomat açarlar","en":"Circuit breakers"}},{"code":"rcd","name":{"ru":"УЗО и дифавтоматы","az":"Diferensial avtomatlar","en":"RCD / RCBO"}},{"code":"terminals","name":{"ru":"Клеммы","az":"Klemmlər","en":"Terminals"}},{"code":"cable","name":{"ru":"Кабель и провод","az":"Kabel və naqil","en":"Cable & wire"}},{"code":"boxes","name":{"ru":"Щиты и боксы","az":"Elektrik qutuları","en":"Enclosures & boxes"}},{"code":"sockets","name":{"ru":"Розетки и выключатели","az":"Rozetka və açarlar","en":"Sockets & switches"}},{"code":"lighting","name":{"ru":"Освещение","az":"İşıqlandırma","en":"Lighting"}},{"code":"ev","name":{"ru":"Зарядные станции для электромобилей","az":"Elektromobil şarj stansiyaları","en":"EV chargers"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"it","icon":"💻","sort":1,"color":"#2F80ED","dark":"#061a3a","name":{"ru":"IT","az":"İT","en":"IT"},"subcategories":[{"code":"pc","name":{"ru":"Компьютеры","az":"Kompüterlər","en":"Computers"}},{"code":"laptops","name":{"ru":"Ноутбуки","az":"Noutbuklar","en":"Laptops"}},{"code":"servers","name":{"ru":"Серверы","az":"Serverlər","en":"Servers"}},{"code":"storage","name":{"ru":"СХД и диски","az":"Yaddaş qurğuları","en":"Storage & drives"}},{"code":"monitors","name":{"ru":"Мониторы","az":"Monitorlar","en":"Monitors"}},{"code":"peripherals","name":{"ru":"Периферия","az":"Periferiya","en":"Peripherals"}},{"code":"ups","name":{"ru":"ИБП","az":"UPS","en":"UPS"}},{"code":"components","name":{"ru":"Комплектующие","az":"Komplektləyicilər","en":"Components"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"datacenter","icon":"🗄","sort":2,"color":"#00B8A9","dark":"#00302b","name":{"ru":"Дата-центр","az":"Data mərkəzi","en":"Data center"},"subcategories":[{"code":"racks","name":{"ru":"Серверные шкафы и стойки","az":"Server şkafları","en":"Racks & cabinets"}},{"code":"pdu","name":{"ru":"PDU","az":"PDU","en":"PDU"}},{"code":"cooling","name":{"ru":"Охлаждение","az":"Soyutma","en":"Cooling"}},{"code":"cabling","name":{"ru":"Структурированная кабельная система","az":"Struktur kabel sistemi","en":"Structured cabling"}},{"code":"monitoring","name":{"ru":"Мониторинг среды","az":"Mühit monitorinqi","en":"Environment monitoring"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"network","icon":"🌐","sort":3,"color":"#7B61FF","dark":"#1a0f45","name":{"ru":"Сетевое оборудование","az":"Şəbəkə avadanlığı","en":"Networking"},"subcategories":[{"code":"switches","name":{"ru":"Коммутаторы","az":"Kommutatorlar","en":"Switches"}},{"code":"routers","name":{"ru":"Маршрутизаторы","az":"Marşrutizatorlar","en":"Routers"}},{"code":"wifi","name":{"ru":"Wi-Fi точки доступа","az":"Wi-Fi giriş nöqtələri","en":"Wi-Fi access points"}},{"code":"firewalls","name":{"ru":"Межсетевые экраны","az":"Firewall","en":"Firewalls"}},{"code":"sfp","name":{"ru":"SFP-модули","az":"SFP modulları","en":"SFP modules"}},{"code":"patch","name":{"ru":"Патч-корды и панели","az":"Patch-kord və panellər","en":"Patch cords & panels"}},{"code":"licenses","name":{"ru":"Лицензии","az":"Lisenziyalar","en":"Licenses"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"cctv","icon":"📹","sort":4,"color":"#EB5757","dark":"#3d0a0a","name":{"ru":"Видеонаблюдение","az":"Videomüşahidə","en":"CCTV cameras"},"subcategories":[{"code":"ip","name":{"ru":"IP-камеры","az":"IP kameralar","en":"IP cameras"}},{"code":"analog","name":{"ru":"Аналоговые камеры","az":"Analoq kameralar","en":"Analog cameras"}},{"code":"nvr","name":{"ru":"Видеорегистраторы","az":"Videoqeydiyyatçılar","en":"NVR / DVR"}},{"code":"ptz","name":{"ru":"PTZ-камеры","az":"PTZ kameralar","en":"PTZ cameras"}},{"code":"accessories","name":{"ru":"Аксессуары","az":"Aksesuarlar","en":"Accessories"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"security","icon":"🛡","sort":5,"color":"#27AE60","dark":"#06301a","name":{"ru":"Системы безопасности","az":"Təhlükəsizlik sistemləri","en":"Security systems"},"subcategories":[{"code":"access","name":{"ru":"Контроль доступа","az":"Giriş nəzarəti","en":"Access control"}},{"code":"intercom","name":{"ru":"Домофоны","az":"Domofonlar","en":"Intercoms"}},{"code":"alarm","name":{"ru":"Охранная сигнализация","az":"Mühafizə siqnalizasiyası","en":"Intrusion alarm"}},{"code":"locks","name":{"ru":"Замки, доводчики, антипаника","az":"Qıfıllar, qapı bağlayıcıları, antipanik","en":"Locks, closers, panic exits"}},{"code":"turnstiles","name":{"ru":"Турникеты, шлагбаумы, ворота","az":"Turniketlər, şlaqbaumlar, darvazalar","en":"Turnstiles, barriers, gates"}},{"code":"pa","name":{"ru":"Системы оповещения и громкоговорители","az":"Səsləndirmə sistemləri","en":"Public address & speakers"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"fire","icon":"🔥","sort":6,"color":"#FF5A1F","dark":"#401400","name":{"ru":"Пожарная безопасность","az":"Yanğın təhlükəsizliyi","en":"Fire safety"},"subcategories":[{"code":"detectors","name":{"ru":"Извещатели","az":"Detektorlar","en":"Detectors"}},{"code":"panels","name":{"ru":"Пожарные панели","az":"Yanğın panelləri","en":"Fire alarm panels"}},{"code":"sirens","name":{"ru":"Оповещатели","az":"Siren və xəbərdarediciler","en":"Sounders & beacons"}},{"code":"extinguishers","name":{"ru":"Огнетушители","az":"Yanğınsöndürənlər","en":"Extinguishers"}},{"code":"suppression","name":{"ru":"Пожаротушение","az":"Yanğınsöndürmə sistemləri","en":"Suppression systems"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"mechanics","icon":"⚙️","sort":7,"color":"#8E9AAF","dark":"#1c2230","name":{"ru":"Механика","az":"Mexanika","en":"Mechanics"},"subcategories":[{"code":"fasteners","name":{"ru":"Крепёж","az":"Bərkidicilər","en":"Fasteners"}},{"code":"tools","name":{"ru":"Инструмент","az":"Alətlər","en":"Tools"}},{"code":"bearings","name":{"ru":"Подшипники","az":"Podşipniklər","en":"Bearings"}},{"code":"trays","name":{"ru":"Кабельные лотки","az":"Kabel lotokları","en":"Cable trays"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"automation","icon":"🤖","sort":8,"color":"#E056FD","dark":"#2e0a36","name":{"ru":"Автоматика","az":"Avtomatika","en":"Automation"},"subcategories":[{"code":"plc","name":{"ru":"Контроллеры (ПЛК)","az":"Kontrollerlər (PLC)","en":"PLC controllers"}},{"code":"relays","name":{"ru":"Реле","az":"Relelər","en":"Relays"}},{"code":"contactors","name":{"ru":"Контакторы","az":"Kontaktorlar","en":"Contactors"}},{"code":"sensors","name":{"ru":"Датчики","az":"Sensorlar","en":"Sensors"}},{"code":"drives","name":{"ru":"Частотные преобразователи","az":"Tezlik çeviriciləri","en":"Drives / VFD"}},{"code":"psu","name":{"ru":"Блоки питания","az":"Qida blokları","en":"Power supplies"}},{"code":"knx","name":{"ru":"KNX и автоматизация зданий","az":"KNX və bina avtomatikası","en":"KNX & building automation"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]}];
 
 const num = v => { const x = String(v ?? '').replace(/\s/g, '').replace(',', '.').replace('₼', ''); return x === '' ? null : Number(x); };
 const norm = v => String(v ?? '').trim().toLowerCase();
 const imgSrc = v => { v = String(v || '').trim(); return v || null; };
 
-async function load() {
+const hashId = str => { let h = 5381; for (const ch of String(str)) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0; return h % 2000000000 + 1; };
+let WB = null; // рабочая книга Excel (нужна админке)
+let ALL = [];  // все товары, включая скрытые
+
+function parseWB(wb) {
   const cats = CATALOG.map((c, i) => ({ id: i + 1, code: c.code, icon: c.icon, color: c.color, dark: c.dark, ru: c.name.ru, az: c.name.az, en: c.name.en }));
   const subs = []; CATALOG.forEach((c, i) => c.subcategories.forEach(s => subs.push({ id: subs.length + 1, cat_id: i + 1, code: s.code, ru: s.name.ru, az: s.name.az, en: s.name.en })));
   const catBy = {}, subBy = {};
   for (const c of cats) for (const k of [c.code, c.ru, c.az, c.en]) catBy[norm(k)] = c.id;
   for (const s of subs) for (const k of [s.code, s.ru, s.az, s.en]) subBy[s.cat_id + '|' + norm(k)] = s.id;
-  const buf = await (await fetch(CONFIG.file + '?v=' + Date.now())).arrayBuffer();
-  const wb = XLSX.read(buf);
   const ws = wb.Sheets['Товары'] || wb.Sheets[wb.SheetNames[0]];
   const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' }).slice(1);
-  const products = [], brandNames = [];
+  const all = [];
   rows.forEach((r, i) => {
-    const [sku, category, subcategory, brand, ru, az, en, d_ru, d_az, d_en, price, disc, , stock, photo, active] = r;
+    const [sku, category, subcategory, brand, ru, az, en, d_ru, d_az, d_en, price, disc, cost, stock, photo, active] = r;
     if (!String(sku).trim() || !String(ru).trim()) return;
-    if (['0', 'нет', 'no', 'false', 'yox'].includes(norm(active))) return;
     const cid = catBy[norm(category)], sid = cid && subBy[cid + '|' + norm(subcategory)];
     if (!sid) { console.warn('Строка ' + (i + 2) + ': не найден раздел/подраздел', category, subcategory); return; }
     const p = Math.round((num(price) || 0) * 100), d = Math.min(99, Math.max(0, num(disc) || 0));
-    products.push({ id: products.length + 1, sku: String(sku).trim(), sub: sid, brand: String(brand).trim(), ru, az, en, d_ru, d_az, d_en,
-      price: p, disc: d, final: Math.round(p * (1 - d / 100)), stock: num(stock), img: imgSrc(photo) });
-    if (String(brand).trim() && !brandNames.includes(String(brand).trim())) brandNames.push(String(brand).trim());
+    all.push({ id: hashId(String(sku).trim()), row: i + 1, sku: String(sku).trim(), sub: sid, brand: String(brand).trim(), ru, az, en, d_ru, d_az, d_en,
+      price: p, disc: d, final: Math.round(p * (1 - d / 100)), stock: num(stock), img: imgSrc(photo), photo: String(photo || '').trim(),
+      active: !['0', 'нет', 'no', 'false', 'yox'].includes(norm(active)) });
   });
   let brands = [];
   const bws = wb.Sheets['Бренды'];
   if (bws) brands = XLSX.utils.sheet_to_json(bws, { header: 1, defval: '' }).slice(1).filter(r => String(r[0]).trim()).map((r, i) => ({ id: i + 1, name: String(r[0]).trim(), logo: imgSrc(r[1]) }));
-  for (const n of brandNames) if (!brands.some(b => norm(b.name) === norm(n))) brands.push({ id: brands.length + 1, name: n, logo: null });
-  D = { contacts: { instagram: CONFIG.instagram, phone: CONFIG.phone, phonePretty: CONFIG.phonePretty, email: CONFIG.email, map: CONFIG.map || null }, cats, subs, brands, products };
+  const set = {};
+  const sws = wb.Sheets['Настройки'];
+  if (sws) XLSX.utils.sheet_to_json(sws, { header: 1, defval: '' }).slice(1).forEach(r => { if (String(r[0]).trim()) set[String(r[0]).trim()] = String(r[1]).trim(); });
+  WB = wb; ALL = all;
+  D = { contacts: { instagram: CONFIG.instagram, phone: CONFIG.phone, phonePretty: CONFIG.phonePretty, email: CONFIG.email, map: set.map || CONFIG.map || null },
+    cats, subs, brands, products: all.filter(p => p.active), settings: set };
+  if (typeof isTester === 'function' && isTester()) D.products = all;
   for (const id of Object.keys(cart)) if (!P(id)) delete cart[id];
   saveCart();
 }
+async function load() {
+  const buf = await (await fetch(CONFIG.file + '?v=' + Date.now(), { cache: 'no-store' })).arrayBuffer();
+  parseWB(XLSX.read(buf));
+}
 
+const FLAG_NAME = { az: 'Azərbaycan dili', ru: 'Русский', en: 'English' };
+const FLAGS = {
+  az: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#509E2F"/><rect width="30" height="13.33" fill="#EF3340"/><rect width="30" height="6.67" fill="#00B5E2"/><circle cx="14" cy="10" r="3" fill="#fff"/><circle cx="14.8" cy="10" r="2.4" fill="#EF3340"/><path fill="#fff" d="M18 8.6l.38.9.95-.27-.5.85.8.56-.97.13.04.98-.7-.68-.7.68.04-.98-.97-.13.8-.56-.5-.85.95.27z"/></svg>',
+  ru: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#D52B1E"/><rect width="30" height="13.33" fill="#0039A6"/><rect width="30" height="6.67" fill="#fff"/></svg>',
+  en: '<svg viewBox="0 0 60 40"><clipPath id="uk"><rect width="60" height="40"/></clipPath><g clip-path="url(#uk)"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></g></svg>',
+};
 function renderLangs() {
-  $('#langs').innerHTML = ['az', 'ru', 'en'].map(l => `<button class="${l === lang ? 'on' : ''}" onclick="setLang('${l}')">${l.toUpperCase()}</button>`).join('');
+  $('#langs').innerHTML = ['az', 'ru', 'en'].map(l => `<button class="${l === lang ? 'on' : ''}" onclick="setLang('${l}')" title="${FLAG_NAME[l]}" aria-label="${FLAG_NAME[l]}">${FLAGS[l]}</button>`).join('');
   document.documentElement.lang = lang;
 }
 function setLang(l) { lang = l; localStorage.setItem('lang', l); renderLangs(); render(); }
@@ -261,7 +283,7 @@ if (TG) TG.BackButton.onClick(back);
 
 function render() {
   if (!D) return;
-  const v = { home, cat, search: searchView, cart: cartView }[route.name] || home;
+  const v = { home, cat, search: searchView, cart: cartView, admin: adminView }[route.name] || home;
   v();
 }
 
@@ -269,7 +291,7 @@ function render() {
 function photoBox(p, big) {
   const c = catOf(p);
   return `<div class="ph" style="${catBg(c)}" onclick="openP(${p.id})">
-    ${p.disc ? `<span class="tag">−${+p.disc}%</span>` : ''}
+    ${p.disc ? `<span class="tag">−${+p.disc}%</span>` : ''}${p.active === false ? `<span class="tag" style="left:auto;right:6px;background:#7c3aed">🧪 тест</span>` : ''}
     <div class="in">${p.img ? `<img loading="lazy" src="${p.img}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph-ic',textContent:'${c ? c.icon : '📦'}'}))">` : `<span class="ph-ic">${c ? c.icon : '📦'}</span>`}</div>
     </div>`;
 }
@@ -327,13 +349,14 @@ function home() {
   const cnt = cid => D.products.filter(p => { const s = subOf(p); return s && s.cat_id === cid; }).length;
   const hot = D.products.filter(p => p.disc > 0).slice(0, 8);
   $('#app').innerHTML = `
+    ${isTester() ? `<div class="box small" style="background:#f3e8ff;border:1px solid #c4b5fd">🧪 <b>${t('testerMode')}</b><br>${t('testerHint')}<button style="width:100%;margin-top:8px;background:#7c3aed;color:#fff" onclick="feedback()">💬 ${t('feedback')}</button></div>` : ''}
     <div class="search"><input id="q" placeholder="${t('search')}" onkeydown="if(event.key==='Enter')go('search',{q:this.value})"><button onclick="go('search',{q:$('#q').value})">🔎</button></div>
     ${D.brands.length ? `<h2>${t('partners')}</h2><div class="brands">${D.brands.map(b => `<div class="brand" onclick="go('search',{q:'${esc(b.name).replace(/'/g, '')}'})">${b.logo ? `<img src="${b.logo}" alt="${esc(b.name)}">` : esc(b.name)}</div>`).join('')}</div>` : ''}
     <h2>${t('catalog')}</h2>
     <div class="cats">${D.cats.map(c => `<div class="cat" style="${catBg(c)}" onclick="go('cat',{id:${c.id}})"><span class="ic">${c.icon}</span><div><b>${esc(nm(c))}</b><br><small>${cnt(c.id)} ${t('items')}</small></div></div>`).join('')}</div>
     ${hot.length ? `<h2>🔥 ${t('hot')}</h2><div class="grid">${hot.map(card).join('')}</div>` : ''}
     ${contactsHtml()}
-    <div class="foot">CYBERSPACE · cyberspace.az</div>`;
+    <div class="foot">CYBERSPACE · cyberspace.az${UID ? ' · ID ' + UID : ''}</div>`;
   cartBar();
 }
 function cat() {
@@ -385,7 +408,7 @@ function saveForm() {
 }
 function orderText() {
   const f = form, L = [];
-  L.push('🛒 CYBERSPACE — ' + t('order'));
+  L.push((isTester() ? '🧪 ТЕСТ · ' : '') + '🛒 CYBERSPACE — ' + t('order'));
   Object.entries(cart).forEach(([id, q], i) => { const p = P(id); if (p) L.push(`${i + 1}. ${nm(p)} [${p.sku}] — ${q} × ${money(p.final)} = ${money(p.final * q)}`); });
   L.push('', `${t('total')}: ${money(cartSum())}`, '', `👤 ${f.name}`, `📞 ${f.phone}`);
   if (f.company) L.push(`🏢 ${f.company}`);
@@ -407,12 +430,277 @@ function sendOrder() {
     <button class="ghost" style="width:100%" onclick="this.closest('.sheet-bg').remove()">${t('back')}</button></div>`;
   document.body.append(bg);
 }
+function feedback() { openLink(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent('🧪 ' + t('feedback') + ' (ID ' + UID + '):\n')}`); }
 function copyText() { navigator.clipboard && navigator.clipboard.writeText(orderText()).then(() => toast(t('copied'))).catch(() => {}); }
 function sent(url) {
   if (TG && url.startsWith('https://t.me/')) TG.openTelegramLink(url); else openLink(url);
   cart = {}; saveCart(); document.querySelectorAll('.sheet-bg').forEach(x => x.remove());
   $('#app').innerHTML = `<div class="empty" style="color:var(--ink)"><div style="font-size:48px">✅</div><h2>${t('thanks')}</h2><button class="pri" onclick="go('home')">${t('catalog')}</button></div>`; bar('');
 }
+
+// ================= АДМИНКА И ТЕСТЕРЫ =================
+const UID = (TG && TG.initDataUnsafe && TG.initDataUnsafe.user && TG.initDataUnsafe.user.id) || 0;
+const isAdmin = () => !!UID && CONFIG.admins.map(String).includes(String(UID));
+const testerIds = () => String((D && D.settings && D.settings.testers) || '').split(/[\s,;]+/).filter(Boolean);
+const isTester = () => !!UID && (isAdmin() || testerIds().includes(String(UID)));
+const TOKEN_KEY = 'gh_token';
+let SHA = null, A = { tab: 'products', q: '', busy: false };
+const COLS_H = ['Артикул *', 'Раздел *', 'Подраздел *', 'Бренд', 'Название RU *', 'Название AZ', 'Название EN', 'Описание RU', 'Описание AZ', 'Описание EN',
+  'Цена продажи, AZN *', 'Скидка, %', 'Закупочная цена — НЕ заполнять (файл виден всем)', 'Остаток, шт', 'Фото (ссылка или photos/файл.jpg)', 'Показывать (1/0)'];
+
+async function gh(method, path, body) {
+  const tok = localStorage.getItem(TOKEN_KEY);
+  const r = await fetch(`https://api.github.com/repos/${CONFIG.repo}/contents/${encodeURI(path)}${method === 'GET' ? '?ref=' + CONFIG.branch + '&t=' + Date.now() : ''}`, {
+    method, headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify({ branch: CONFIG.branch, ...body }) : undefined, cache: 'no-store' });
+  if (r.status === 404 && method === 'GET') return null;
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 || r.status === 403) throw new Error('Токен GitHub не подходит или без прав на запись (' + r.status + ')');
+  if (!r.ok) throw new Error(j.message || ('GitHub ' + r.status));
+  return j;
+}
+async function ghPutFile(path, b64, msg) {
+  const cur = await gh('GET', path);
+  return gh('PUT', path, { message: msg, content: b64, ...(cur ? { sha: cur.sha } : {}) });
+}
+async function adminReload() {
+  const f = await gh('GET', CONFIG.file);
+  if (!f) throw new Error('В репозитории нет файла ' + CONFIG.file);
+  SHA = f.sha;
+  let b64 = f.content;
+  if (!b64) { const raw = await fetch(f.download_url, { cache: 'no-store' }); b64 = null; parseWB(XLSX.read(await raw.arrayBuffer())); return; }
+  parseWB(XLSX.read(b64.replace(/\n/g, ''), { type: 'base64' }));
+}
+function sheetAoa(name) { return WB.Sheets[name] ? XLSX.utils.sheet_to_json(WB.Sheets[name], { header: 1, defval: '' }) : []; }
+function setSheet(name, aoa, widths) {
+  const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = aoa[0].map((_, i) => ({ wch: widths ? widths[i] || 22 : 22 }));
+  if (WB.Sheets[name]) WB.Sheets[name] = ws; else XLSX.utils.book_append_sheet(WB, ws, name);
+}
+async function saveWB(msg) {
+  if (A.busy) return toast('Подождите, идёт сохранение…');
+  A.busy = true; toast('Сохраняю…');
+  try {
+    const b64 = XLSX.write(WB, { bookType: 'xlsx', type: 'base64' });
+    const r = await gh('PUT', CONFIG.file, { message: msg, content: b64, sha: SHA });
+    SHA = r.content.sha;
+    parseWB(WB);
+    toast('✅ Сохранено. На сайте обновится через 1–2 минуты');
+  } catch (e) {
+    toast('Ошибка: ' + e.message);
+    if (/sha|conflict|does not match/i.test(e.message)) { await adminReload(); }
+  } finally { A.busy = false; }
+}
+function prodRowSet(p, idx, val) { const aoa = sheetAoa('Товары'); const row = aoa[p.row]; while (row.length < 16) row.push(''); row[idx] = val; aoa[p.row] = row; setSheet('Товары', aoa); }
+function setting(key, val) {
+  let aoa = sheetAoa('Настройки'); if (!aoa.length) aoa = [['Параметр', 'Значение']];
+  const r = aoa.find((x, i) => i && String(x[0]).trim() === key);
+  if (r) r[1] = val; else aoa.push([key, val]);
+  setSheet('Настройки', aoa, [20, 60]);
+}
+function imgToB64(file, maxSide, png) {
+  return new Promise((res, rej) => {
+    const img = new Image(); img.onload = () => {
+      const k = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const x = c.getContext('2d'); if (!png) { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); } x.drawImage(img, 0, 0, c.width, c.height);
+      res(c.toDataURL(png ? 'image/png' : 'image/jpeg', 0.88).split(',')[1]); URL.revokeObjectURL(img.src);
+    }; img.onerror = rej; img.src = URL.createObjectURL(file);
+  });
+}
+const safeName = s => String(s).replace(/[^A-Za-z0-9_-]+/g, '_');
+
+async function adminView() {
+  bar('');
+  if (!isAdmin()) { $('#app').innerHTML = '<div class="empty">⛔</div>'; return; }
+  if (!localStorage.getItem(TOKEN_KEY)) return tokenView();
+  const tabs = [['products', '🏷 Товары'], ['add', '➕ Добавить'], ['disc', '🔥 Скидки'], ['excel', '📥 Excel'], ['brands', '🏢 Бренды'], ['testers', '🧪 Тестеры'], ['settings', '⚙️ Настройки']];
+  $('#app').innerHTML = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${A.tab === k ? 'on' : ''}" onclick="A.tab='${k}';adminView()">${n}</button>`).join('')}</div><div id="adm"><div class="empty">Загружаю данные из GitHub…</div></div>`;
+  try {
+    if (!SHA) await adminReload();
+    ({ products: admProducts, add: admAdd, disc: admDisc, excel: admExcel, brands: admBrands, testers: admTesters, settings: admSettings })[A.tab]();
+  } catch (e) { $('#adm').innerHTML = `<div class="box err">Ошибка: ${esc(e.message)}</div><button onclick="localStorage.removeItem('${TOKEN_KEY}');SHA=null;adminView()">Ввести токен заново</button>`; }
+}
+function tokenView() {
+  $('#app').innerHTML = `<h2>⚙️ Подключение админки</h2><div class="box small">
+    Админка сохраняет изменения прямо в ваш репозиторий <b>${esc(CONFIG.repo)}</b>. Для этого один раз нужен ключ доступа GitHub:
+    <ol style="padding-left:18px">
+      <li>Откройте на компьютере <b>github.com → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
+      <li>Repository access: <b>Only select repositories</b> → <b>${esc(CONFIG.repo.split('/')[1])}</b>.</li>
+      <li>Permissions → Repository permissions → <b>Contents: Read and write</b>. Срок действия — на ваше усмотрение.</li>
+      <li>Нажмите <b>Generate token</b>, скопируйте его и вставьте ниже.</li>
+    </ol>
+    Ключ хранится только на этом устройстве, в Telegram у вас. Никому его не пересылайте.</div>
+    <input id="tok" type="password" placeholder="github_pat_..." autocomplete="off">
+    <button class="pri" style="width:100%;margin-top:10px" onclick="saveToken()">Подключить</button>`;
+}
+async function saveToken() {
+  const v = $('#tok').value.trim(); if (!v) return;
+  localStorage.setItem(TOKEN_KEY, v); SHA = null;
+  try { await adminReload(); toast('✅ Подключено'); adminView(); }
+  catch (e) { localStorage.removeItem(TOKEN_KEY); toast(e.message); }
+}
+
+function catSubSelect(idC, idS, cat, sub) {
+  const c0 = cat || D.cats[0].id;
+  return `<label>Раздел</label><select id="${idC}" onchange="document.getElementById('${idS}').innerHTML=D.subs.filter(s=>s.cat_id==this.value).map(s=>'<option value='+s.id+'>'+s.ru+'</option>').join('')">${D.cats.map(c => `<option value="${c.id}" ${c.id === c0 ? 'selected' : ''}>${c.icon} ${esc(c.ru)}</option>`).join('')}</select>
+    <label>Подраздел</label><select id="${idS}">${D.subs.filter(s => s.cat_id === c0).map(s => `<option value="${s.id}" ${s.id === sub ? 'selected' : ''}>${esc(s.ru)}</option>`).join('')}</select>`;
+}
+function admProducts() {
+  const q = A.q.toLowerCase();
+  const list = ALL.filter(p => !q || [p.sku, p.ru, p.az, p.brand].some(x => String(x || '').toLowerCase().includes(q))).slice(0, 40);
+  $('#adm').innerHTML = `<div class="search"><input id="aq" placeholder="Артикул, название, бренд" value="${esc(A.q)}" onkeydown="if(event.key==='Enter'){A.q=this.value;admProducts()}"><button onclick="A.q=$('#aq').value;admProducts()">🔎</button></div>
+    <p class="small muted">Всего товаров: ${ALL.length}, скрытых: ${ALL.filter(p => !p.active).length}${list.length < ALL.length ? '. Показаны первые ' + list.length + ' — уточните поиск' : ''}</p>
+    ${list.map(p => { const c = catOf(p); return `<div class="box" style="${p.active ? '' : 'opacity:.65'}">
+      <div class="line" style="border:0;padding:0"><div class="th" style="${catBg(c)}"><div style="${p.img ? `background-image:url('${esc(p.img)}')` : ''}"></div></div>
+      <div class="grow"><b class="small">${esc(p.ru)}</b><div class="small muted">${esc(p.sku)} · ${esc(p.brand || '')} · ${c ? c.icon : ''} ${esc(subOf(p) ? subOf(p).ru : '')}${p.active ? '' : ' · 🙈 скрыт'}</div>
+      <div class="small"><b>${money(p.final)}</b>${p.disc ? ` <s class="muted">${money(p.price)}</s> −${p.disc}%` : ''}</div></div></div>
+      <div class="row" style="margin-top:8px"><div><label style="margin-top:0">Цена ₼</label><input id="pp${p.id}" inputmode="decimal" value="${p.price / 100}"></div>
+        <div><label style="margin-top:0">Скидка %</label><input id="pd${p.id}" inputmode="decimal" value="${p.disc || ''}"></div>
+        <div><label style="margin-top:0">Остаток</label><input id="ps${p.id}" inputmode="numeric" value="${p.stock ?? ''}"></div></div>
+      <div class="row" style="margin-top:8px"><button class="pri" onclick="saveP(${p.id})">💾 Сохранить</button>
+        <button onclick="togP(${p.id})">${p.active ? '🙈 Скрыть' : '👁 Показать'}</button></div>
+      <div class="row" style="margin-top:6px"><button onclick="document.getElementById('pf${p.id}').click()">🖼 Фото</button><button onclick="delP(${p.id})">🗑 Удалить</button></div>
+      <input type="file" id="pf${p.id}" accept="image/*" style="display:none" onchange="photoP(${p.id},this.files[0])">
+    </div>`; }).join('')}`;
+}
+const PA = id => ALL.find(p => p.id === id);
+const numIn = v => { const x = String(v).replace(',', '.').trim(); return x === '' ? '' : Number(x); };
+async function saveP(id) {
+  const p = PA(id), price = numIn($('#pp' + id).value), disc = numIn($('#pd' + id).value || 0), stock = numIn($('#ps' + id).value);
+  if (!(price >= 0) || !(disc >= 0 && disc < 100)) return toast('Цена ≥ 0, скидка 0–99%');
+  prodRowSet(p, 10, price); prodRowSet(p, 11, disc); prodRowSet(p, 13, stock);
+  await saveWB(`Цена/скидка: ${p.sku}`); admProducts();
+}
+async function togP(id) { const p = PA(id); prodRowSet(p, 15, p.active ? 0 : 1); await saveWB(`${p.active ? 'Скрыт' : 'Показан'}: ${p.sku}`); admProducts(); }
+async function delP(id) {
+  const p = PA(id);
+  const ok = await new Promise(r => TG && TG.showConfirm ? TG.showConfirm('Удалить товар ' + p.sku + ' навсегда?', r) : r(confirm('Удалить?')));
+  if (!ok) return;
+  const aoa = sheetAoa('Товары'); aoa.splice(p.row, 1); setSheet('Товары', aoa);
+  await saveWB(`Удалён: ${p.sku}`); admProducts();
+}
+async function photoP(id, file) {
+  if (!file) return; const p = PA(id);
+  try {
+    toast('Загружаю фото…');
+    const path = `photos/${safeName(p.sku)}.jpg`;
+    await ghPutFile(path, await imgToB64(file, 1200, false), `Фото: ${p.sku}`);
+    prodRowSet(p, 14, path); await saveWB(`Фото в каталоге: ${p.sku}`); admProducts();
+  } catch (e) { toast('Ошибка: ' + e.message); }
+}
+
+function admAdd() {
+  $('#adm').innerHTML = `<div class="box"><b>➕ Новый товар</b>
+    <label>Артикул *</label><input id="n_sku">
+    ${catSubSelect('n_cat', 'n_sub')}
+    <label>Бренд</label><input id="n_brand" list="brandlist"><datalist id="brandlist">${[...new Set(ALL.map(p => p.brand).filter(Boolean))].map(b => `<option value="${esc(b)}">`).join('')}</datalist>
+    <label>Название RU *</label><input id="n_ru"><label>Название AZ</label><input id="n_az"><label>Название EN</label><input id="n_en">
+    <label>Описание RU</label><textarea id="n_dru"></textarea>
+    <div class="row"><div><label>Цена ₼ *</label><input id="n_price" inputmode="decimal"></div><div><label>Скидка %</label><input id="n_disc" inputmode="decimal"></div><div><label>Остаток</label><input id="n_stock" inputmode="numeric"></div></div>
+    <label>Фото</label><input type="file" id="n_photo" accept="image/*">
+    <button class="pri" style="width:100%;margin-top:12px" onclick="addP()">Добавить товар</button></div>`;
+}
+async function addP() {
+  const g = id => $('#' + id).value.trim();
+  const sku = g('n_sku'), ru = g('n_ru'), price = numIn(g('n_price')), disc = numIn(g('n_disc') || 0);
+  if (!sku || !ru || !(price >= 0)) return toast('Нужны артикул, название RU и цена');
+  if (ALL.some(p => p.sku.toLowerCase() === sku.toLowerCase())) return toast('Такой артикул уже есть');
+  const sub = D.subs.find(s => s.id === +g('n_sub')), cat = D.cats.find(c => c.id === sub.cat_id);
+  let photo = '';
+  const f = $('#n_photo').files[0];
+  try {
+    if (f) { toast('Загружаю фото…'); photo = `photos/${safeName(sku)}.jpg`; await ghPutFile(photo, await imgToB64(f, 1200, false), `Фото: ${sku}`); }
+    const aoa = sheetAoa('Товары');
+    aoa.push([sku, cat.code, sub.code, g('n_brand'), ru, g('n_az'), g('n_en'), g('n_dru'), '', '', price, disc || 0, '', numIn(g('n_stock')), photo, 1]);
+    setSheet('Товары', aoa); await saveWB(`Новый товар: ${sku}`); A.tab = 'products'; A.q = sku; adminView();
+  } catch (e) { toast('Ошибка: ' + e.message); }
+}
+
+function admDisc() {
+  $('#adm').innerHTML = `<div class="box"><b>🔥 Скидка на раздел или подраздел</b>
+    <p class="small muted">Применится ко всем товарам. 0 — снять скидку. Скидку на конкретный заказ вы даёте клиенту при переписке в WhatsApp.</p>
+    <label>Где</label><select id="cd_t">${D.cats.map(c => `<option value="c${c.id}">${c.icon} ${esc(c.ru)} — весь раздел</option>` +
+      D.subs.filter(s => s.cat_id === c.id).map(s => `<option value="s${s.id}">&nbsp;&nbsp;&nbsp;↳ ${esc(s.ru)}</option>`).join('')).join('')}</select>
+    <label>Скидка, %</label><input id="cd_v" inputmode="decimal" placeholder="например 10">
+    <button class="pri" style="width:100%;margin-top:10px" onclick="catDisc()">Применить</button></div>
+    <div class="box"><b>Товары со скидкой сейчас: ${ALL.filter(p => p.disc).length}</b>${ALL.filter(p => p.disc).slice(0, 30).map(p => `<div class="small">${esc(p.sku)} — ${esc(p.ru)} · −${p.disc}%</div>`).join('')}</div>`;
+}
+async function catDisc() {
+  const v = $('#cd_t').value, d = numIn($('#cd_v').value || 0);
+  if (!(d >= 0 && d < 100)) return toast('Скидка 0–99%');
+  const hit = ALL.filter(p => v[0] === 's' ? p.sub === +v.slice(1) : (subOf(p) || {}).cat_id === +v.slice(1));
+  if (!hit.length) return toast('В этом разделе нет товаров');
+  const aoa = sheetAoa('Товары'); for (const p of hit) { while (aoa[p.row].length < 16) aoa[p.row].push(''); aoa[p.row][11] = d; } setSheet('Товары', aoa);
+  await saveWB(`Скидка ${d}% на ${hit.length} товаров`); admDisc();
+}
+
+function admExcel() {
+  $('#adm').innerHTML = `<div class="box"><b>📥 Excel</b>
+    <p class="small">Скачайте текущий каталог, поправьте в Excel и загрузите обратно — файл в репозитории заменится. Лучше делать в Telegram на компьютере.</p>
+    <button style="width:100%" onclick="dlXlsx()">📤 Скачать текущий products.xlsx</button>
+    <label>Новый файл .xlsx (заменит каталог целиком)</label><input type="file" id="xf" accept=".xlsx">
+    <button class="pri" style="width:100%;margin-top:10px" onclick="upXlsx()">Загрузить и заменить</button></div>`;
+}
+function dlXlsx() {
+  const a = document.createElement('a'); a.href = 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + XLSX.write(WB, { bookType: 'xlsx', type: 'base64' });
+  a.download = 'products.xlsx'; a.click();
+}
+async function upXlsx() {
+  const f = $('#xf').files[0]; if (!f) return toast('Выберите файл');
+  try {
+    const wb = XLSX.read(await f.arrayBuffer());
+    if (!wb.Sheets['Товары']) return toast('В файле нет листа «Товары»');
+    const before = ALL.length; WB = wb; parseWB(wb);
+    await saveWB('Загружен новый каталог из Excel');
+    toast(`✅ Товаров: ${ALL.length} (было ${before})`); admExcel();
+  } catch (e) { toast('Ошибка: ' + e.message); }
+}
+
+function admBrands() {
+  $('#adm').innerHTML = `<div class="box"><b>🏢 Партнёры на главной</b>
+    <label>Название бренда</label><input id="bn">
+    <label>Логотип (PNG с прозрачным фоном — лучше всего)</label><input type="file" id="bf" accept="image/*">
+    <button class="pri" style="width:100%;margin-top:10px" onclick="brandAdd()">Добавить / заменить логотип</button></div>
+    <div class="box">${D.brands.map((b, i) => `<div class="line"><div class="brand" style="width:96px;height:52px;flex:none">${b.logo ? `<img src="${esc(b.logo)}">` : esc(b.name)}</div>
+      <div class="grow"><b>${esc(b.name)}</b></div><button onclick="brandMove(${i},-1)" style="width:40px;padding:0">↑</button><button onclick="brandMove(${i},1)" style="width:40px;padding:0">↓</button><button onclick="brandDel(${i})" style="width:44px;padding:0">🗑</button></div>`).join('') || '<div class="small muted">Пока пусто</div>'}</div>`;
+}
+function brandsAoa() { let a = sheetAoa('Бренды'); if (!a.length) a = [['Бренд', 'Логотип (ссылка или brands/файл.png)']]; return a; }
+async function brandAdd() {
+  const name = $('#bn').value.trim(); if (!name) return toast('Введите название');
+  const f = $('#bf').files[0]; let logo = '';
+  try {
+    if (f) { toast('Загружаю логотип…'); logo = `brands/${safeName(name)}.png`; await ghPutFile(logo, await imgToB64(f, 500, true), `Логотип: ${name}`); }
+    const aoa = brandsAoa(); const r = aoa.find((x, i) => i && String(x[0]).trim().toLowerCase() === name.toLowerCase());
+    if (r) { if (logo) r[1] = logo; } else aoa.push([name, logo]);
+    setSheet('Бренды', aoa, [24, 50]); await saveWB(`Бренд: ${name}`); admBrands();
+  } catch (e) { toast('Ошибка: ' + e.message); }
+}
+async function brandDel(i) { const aoa = brandsAoa().filter((r, k) => k === 0 || String(r[0]).trim()); aoa.splice(i + 1, 1); setSheet('Бренды', aoa, [24, 50]); await saveWB('Бренд удалён'); admBrands(); }
+async function brandMove(i, d) {
+  const aoa = brandsAoa().filter((r, k) => k === 0 || String(r[0]).trim()), j = i + d; if (j < 0 || j >= aoa.length - 1) return;
+  [aoa[i + 1], aoa[j + 1]] = [aoa[j + 1], aoa[i + 1]]; setSheet('Бренды', aoa, [24, 50]); await saveWB('Порядок брендов'); admBrands();
+}
+
+function admTesters() {
+  const ids = testerIds();
+  $('#adm').innerHTML = `<div class="box"><b>🧪 Тестеры</b>
+    <p class="small">Тестеры видят скрытые товары (с пометкой «тест»), плашку «Режим тестера» и кнопку «Отзыв тестера». Их заказы приходят с пометкой 🧪 ТЕСТ, чтобы не путать с настоящими.
+    Telegram ID человек видит внизу главной страницы магазина — пусть пришлёт его вам.</p>
+    <label>Telegram ID тестера</label><div class="row"><input id="tid" inputmode="numeric" placeholder="например 123456789"><button class="pri" style="flex:0 0 120px" onclick="testerAdd()">Добавить</button></div></div>
+    <div class="box">${ids.map(id => `<div class="line"><div class="grow"><b>${esc(id)}</b></div><button onclick="testerDel('${esc(id)}')" style="width:44px;padding:0">🗑</button></div>`).join('') || '<div class="small muted">Тестеров пока нет</div>'}</div>`;
+}
+async function testerAdd() { const v = $('#tid').value.replace(/\D/g, ''); if (!v) return toast('Введите числовой ID'); const ids = testerIds(); if (!ids.includes(v)) ids.push(v); setting('testers', ids.join(',')); await saveWB('Тестер добавлен'); admTesters(); }
+async function testerDel(id) { setting('testers', testerIds().filter(x => x !== id).join(',')); await saveWB('Тестер удалён'); admTesters(); }
+
+function admSettings() {
+  $('#adm').innerHTML = `<div class="box"><b>📍 Локация на карте</b>
+    <p class="small">Ссылка на точку в Google Maps. Пока пусто — кнопка «Карта» показывает «Скоро».</p>
+    <input id="mu" placeholder="https://maps.app.goo.gl/..." value="${esc(D.settings.map || '')}">
+    <button class="pri" style="width:100%;margin-top:8px" onclick="saveMap()">Сохранить</button></div>
+    <div class="box small"><b>GitHub</b><br>Репозиторий: ${esc(CONFIG.repo)}<br>
+    <button style="margin-top:8px" onclick="localStorage.removeItem('${TOKEN_KEY}');SHA=null;adminView()">Отключить токен на этом устройстве</button></div>`;
+}
+async function saveMap() { const v = $('#mu').value.trim(); if (v && !/^https:\/\//.test(v)) return toast('Ссылка должна начинаться с https://'); setting('map', v); await saveWB('Ссылка на карту'); }
 
 // ---- старт
 function xlsxLib() {
@@ -422,6 +710,8 @@ function xlsxLib() {
 (async () => {
   renderLangs();
   try { await xlsxLib(); await load(); } catch (e) { console.error(e); $('#app').innerHTML = '<div class="empty">⚠️ ' + t('err') + '</div>'; return; }
+  if (isAdmin()) $('#adminBtn').style.display = '';
+  if (isTester()) { D.products = ALL; }
   render();
 })();
 </script>
