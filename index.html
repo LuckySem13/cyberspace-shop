@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>CYBERSPACE</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--ink:#14172b;--mute:#626783;--line:#e1e3ee;--bg:#f4f5fa;--card:#fff;--brand:#0a00e6;--brand2:#2f3cff;--gray:#404040;--ok:#16a34a;--hot:#ef4444;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 14px;background:#eceef7;font-weight:600}
+button.pri{background:var(--brand);color:#fff}
+button.ghost{background:transparent;border:1px solid var(--line)}
+button:disabled{opacity:.5}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--brand)}
+textarea{min-height:80px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:8px 12px}
+.top img.logo{height:34px;cursor:pointer}
+.top .sp{flex:1}
+.langs{display:flex;background:#eceef7;border-radius:10px;padding:3px}
+.langs button{min-height:30px;padding:0 9px;border-radius:8px;background:transparent;font-size:13px}
+.langs button.on{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.icon-btn{min-height:40px;width:40px;padding:0;display:grid;place-items:center;font-size:18px;position:relative;background:#eceef7}
+.badge{position:absolute;top:-4px;right:-4px;background:var(--hot);color:#fff;border-radius:9px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 4px}
+main{padding:12px 12px 100px;max-width:900px;margin:0 auto}
+h2{font-size:19px;margin:18px 2px 10px}
+h3{font-size:16px;margin:14px 2px 8px}
+.muted{color:var(--mute)}
+.search{display:flex;gap:8px}
+.hero{border-radius:20px;padding:18px;color:#fff;background:linear-gradient(135deg,#0a00e6,#2b1bff 55%,#00b8ff);position:relative;overflow:hidden}
+.hero b{font-size:20px;display:block;margin-bottom:4px}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:22px 22px}
+.hero *{position:relative;z-index:1}
+.brands{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.brand{background:#fff;border:1px solid var(--line);border-radius:14px;height:64px;display:grid;place-items:center;padding:8px;font-weight:800;color:var(--gray);text-align:center;font-size:14px;cursor:pointer}
+.brand img{max-width:100%;max-height:44px;object-fit:contain}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cat{border-radius:var(--r);min-height:104px;padding:12px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;box-shadow:0 4px 14px rgba(20,23,43,.12)}
+.cat .ic{font-size:26px}
+.cat b{font-size:15px;line-height:1.2}
+.cat small{opacity:.85}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;min-height:36px;border-radius:18px;background:#fff;border:1px solid var(--line);font-weight:600;font-size:14px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.pc{background:var(--card);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(20,23,43,.08)}
+.ph{aspect-ratio:1;padding:12px;position:relative;cursor:pointer}
+.ph .in{width:100%;height:100%;background:#fff;border-radius:12px;display:grid;place-items:center;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.ph img{max-width:88%;max-height:88%;object-fit:contain;mix-blend-mode:multiply}
+.ph .ph-ic{font-size:40px;opacity:.5}
+.ph .tag{position:absolute;left:6px;top:6px;background:var(--hot);color:#fff;font-weight:800;font-size:12px;border-radius:8px;padding:2px 7px;z-index:2}
+.ph .cl{position:absolute;right:8px;bottom:5px;font-size:9px;font-weight:800;letter-spacing:.06em;color:rgba(255,255,255,.85);text-transform:uppercase}
+.pb{padding:10px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pb .nm{font-weight:600;font-size:14px;line-height:1.25;cursor:pointer;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pb .br{font-size:12px;color:var(--mute)}
+.price{font-weight:800;font-size:16px}
+.old{color:var(--mute);text-decoration:line-through;font-size:13px;font-weight:500;margin-left:6px}
+.stock{font-size:12px}
+.pb .act{margin-top:auto;padding-top:6px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;padding:0;font-size:20px}
+.step input{text-align:center;min-height:44px;width:56px;padding:0}
+.step span{flex:1;text-align:center;font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:15}
+.bar button{width:100%;max-width:900px;display:block;margin:0 auto;min-height:50px;font-size:16px;box-shadow:0 6px 18px rgba(10,0,230,.35)}
+.contacts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ct{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;cursor:pointer;color:var(--ink);text-decoration:none;min-height:118px;justify-content:center}
+.ct .ci{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--brand);color:#fff}
+.ct .ci svg{width:24px;height:24px}
+.ct b{font-size:14px}
+.ct small{color:var(--mute);font-size:12px;word-break:break-all}
+.ct.off{opacity:.55}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.box{background:#fff;border-radius:var(--r);padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(20,23,43,.06)}
+.line{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.line .th{width:54px;height:54px;border-radius:10px;flex:none;padding:4px}
+.line .th div{width:100%;height:100%;border-radius:7px;background:#fff center/contain no-repeat}
+.line .grow{flex:1;min-width:0}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;background:#fff;border:1px solid var(--line)}
+.seg button.on{border-color:var(--brand);color:var(--brand);background:#eef0ff}
+.sheet-bg{position:fixed;inset:0;background:rgba(10,12,30,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:700px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+.sheet .ph{border-radius:var(--r);padding:22px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;max-width:90vw}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.tabs button{white-space:nowrap;min-height:38px;background:#fff;border:1px solid var(--line)}
+.tabs button.on{background:var(--ink);color:#fff}
+.st{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;background:#eceef7}
+.empty{padding:40px 10px;text-align:center;color:var(--mute)}
+.small{font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.err{color:var(--hot);font-size:13px;white-space:pre-wrap}
+.foot{text-align:center;color:var(--mute);font-size:12px;margin:28px 0 8px}
+</style>
+</head>
+<body>
+<div class="top">
+  <img class="logo" src="data:image/png;base64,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" alt="CYBERSPACE" onclick="go('home')">
+  <div class="sp"></div>
+  <div class="langs" id="langs"></div>
+  <button class="icon-btn" onclick="go('cart')" title="Cart">🛒<span class="badge" id="cartBadge" style="display:none"></span></button>
+</div>
+<main id="app"><div class="empty">…</div></main>
+<div class="bar" id="bar" style="display:none"><button class="pri" id="barBtn"></button></div>
+<script>
+const TG = window.Telegram && Telegram.WebApp;
+if (TG) { TG.ready(); TG.expand(); try { TG.setHeaderColor('#ffffff'); TG.setBackgroundColor('#f4f5fa'); } catch (e) {} }
+const initData = TG ? TG.initData : '';
+
+const I18N = {
+  az: { search: 'Axtarış: ad, brend, artikul', partners: 'Tərəfdaşlarımız və distribyusiya etdiyimiz brendlər', catalog: 'Kataloq', all: 'Hamısı',
+    items: 'məhsul', add: 'Səbətə', cart: 'Səbət', cartEmpty: 'Səbət boşdur', total: 'Cəmi', checkout: 'Sifarişi rəsmiləşdir', send: 'Sifariş et',
+    inStock: 'Stokda var', onOrder: 'Sifarişlə', sku: 'Artikul', brand: 'Brend', name: 'Ad, soyad', phone: 'Telefon', company: 'Şirkət (istəyə görə)',
+    delivery: 'Çatdırılma', pickup: 'Özün götür', address: 'Ünvan', comment: 'Şərh', contact: 'Bizimlə əlaqə', instagram: 'Instagram', call: 'Zəng et',
+    email: 'E-poçt', map: 'Xəritə', soon: 'Tezliklə', myOrders: 'Sifarişlərim', noOrders: 'Hələ sifariş yoxdur', done: 'Sifariş №{id} qəbul olundu! Tezliklə sizinlə əlaqə saxlayacağıq.',
+    toCart: 'Səbət: {n} əd. — {s}', nothing: 'Heç nə tapılmadı', back: 'Geri', fill: 'Ad və telefonu daxil edin', reopen: 'Mağazanı Telegram-dan yenidən açın.',
+    limit: 'Çox sifariş. Bir az sonra yenidən cəhd edin.', err: 'Xəta. Yenidən cəhd edin.', added: 'Səbətə əlavə olundu', discount: 'Endirim', subtotal: 'Məbləğ',
+    order: 'Sifariş', empty: 'Burada hələ məhsul yoxdur', openTg: 'Sifariş vermək üçün mağazanı Telegram-da açın.', hot: 'Endirimlər', sendVia: 'Sifarişi göndərin', copy: 'Mətni kopyala', copied: 'Kopyalandı', thanks: 'Təşəkkürlər! Mesajı göndərin, tezliklə sizinlə əlaqə saxlayacağıq.' },
+  ru: { search: 'Поиск: название, бренд, артикул', partners: 'Наши партнёры и бренды, которые мы дистрибутируем', catalog: 'Каталог', all: 'Все',
+    items: 'товаров', add: 'В корзину', cart: 'Корзина', cartEmpty: 'Корзина пуста', total: 'Итого', checkout: 'Оформить заказ', send: 'Оформить заказ',
+    inStock: 'В наличии', onOrder: 'Под заказ', sku: 'Артикул', brand: 'Бренд', name: 'Имя и фамилия', phone: 'Телефон', company: 'Компания (необязательно)',
+    delivery: 'Доставка', pickup: 'Самовывоз', address: 'Адрес', comment: 'Комментарий', contact: 'Связь с нами', instagram: 'Instagram', call: 'Позвонить',
+    email: 'E-mail', map: 'Карта', soon: 'Скоро', myOrders: 'Мои заказы', noOrders: 'Заказов пока нет', done: 'Заказ №{id} принят! Мы скоро свяжемся с вами.',
+    toCart: 'Корзина: {n} шт. — {s}', nothing: 'Ничего не найдено', back: 'Назад', fill: 'Укажите имя и телефон', reopen: 'Откройте магазин заново из Telegram.',
+    limit: 'Слишком много заказов. Попробуйте позже.', err: 'Ошибка. Попробуйте ещё раз.', added: 'Добавлено в корзину', discount: 'Скидка', subtotal: 'Сумма',
+    order: 'Заказ', empty: 'Здесь пока нет товаров', openTg: 'Чтобы оформить заказ, откройте магазин в Telegram.', hot: 'Скидки', sendVia: 'Отправьте заказ', copy: 'Скопировать текст', copied: 'Скопировано', thanks: 'Спасибо! Отправьте сообщение, и мы скоро свяжемся с вами.' },
+  en: { search: 'Search: name, brand, SKU', partners: 'Our partners and brands we distribute', catalog: 'Catalog', all: 'All',
+    items: 'items', add: 'Add to cart', cart: 'Cart', cartEmpty: 'Your cart is empty', total: 'Total', checkout: 'Checkout', send: 'Order',
+    inStock: 'In stock', onOrder: 'On order', sku: 'SKU', brand: 'Brand', name: 'Full name', phone: 'Phone', company: 'Company (optional)',
+    delivery: 'Delivery', pickup: 'Pickup', address: 'Address', comment: 'Comment', contact: 'Contact us', instagram: 'Instagram', call: 'Call us',
+    email: 'E-mail', map: 'Map', soon: 'Coming soon', myOrders: 'My orders', noOrders: 'No orders yet', done: 'Order #{id} received! We will contact you shortly.',
+    toCart: 'Cart: {n} pcs — {s}', nothing: 'Nothing found', back: 'Back', fill: 'Enter your name and phone', reopen: 'Please reopen the shop from Telegram.',
+    limit: 'Too many orders. Try again later.', err: 'Error. Please try again.', added: 'Added to cart', discount: 'Discount', subtotal: 'Subtotal',
+    order: 'Order', empty: 'No products here yet', openTg: 'Open the shop in Telegram to place an order.', hot: 'Sale', sendVia: 'Send your order', copy: 'Copy text', copied: 'Copied', thanks: 'Thank you! Send the message and we will contact you shortly.' },
+};
+const ST = { new: { ru: '🆕 Новый', az: '🆕 Yeni', en: '🆕 New' }, confirmed: { ru: '👍 Подтверждён', az: '👍 Təsdiqləndi', en: '👍 Confirmed' },
+  paid: { ru: '💳 Оплачен', az: '💳 Ödənilib', en: '💳 Paid' }, shipped: { ru: '🚚 Отправлен', az: '🚚 Göndərildi', en: '🚚 Shipped' },
+  done: { ru: '✅ Выполнен', az: '✅ Tamamlandı', en: '✅ Completed' }, cancelled: { ru: '❌ Отменён', az: '❌ Ləğv edildi', en: '❌ Cancelled' } };
+
+const tgLang = (TG && TG.initDataUnsafe && TG.initDataUnsafe.user && TG.initDataUnsafe.user.language_code) || '';
+let lang = localStorage.getItem('lang') || (tgLang.startsWith('ru') ? 'ru' : tgLang.startsWith('en') ? 'en' : 'az');
+const t = (k, v = {}) => String(I18N[lang][k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x]);
+const nm = (o, p = '') => o[p + lang] || o[p + 'ru'] || o[p + 'en'] || o[p + 'az'] || '';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = c => { let s = ((+c || 0) / 100).toFixed(2).replace(/\.00$/, ''); const [a, b] = s.split('.'); return a.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (b ? '.' + b : '') + ' ₼'; };
+const $ = s => document.querySelector(s);
+function toast(m) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.append(d); setTimeout(() => d.remove(), 2200); }
+function haptic() { try { TG.HapticFeedback.impactOccurred('light'); } catch (e) {} }
+
+// ---- фоны разделов: свой цвет и узор у каждого
+function pat(code, c) {
+  const a = `stroke='#fff' stroke-opacity='.22' fill='none' stroke-width='2'`;
+  const P = {
+    electrical: `<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path ${a} d='M0 30 L10 10 L20 30 L30 10 L40 30'/></svg>`,
+    it: `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><path ${a} stroke-width='1' d='M24 0V24M0 24H24'/></svg>`,
+    datacenter: `<svg xmlns='http://www.w3.org/2000/svg' width='60' height='22'><rect ${a} x='4' y='4' width='52' height='14' rx='3'/><circle cx='48' cy='11' r='2' fill='#fff' fill-opacity='.3'/></svg>`,
+    network: `<svg xmlns='http://www.w3.org/2000/svg' width='70' height='70'><path ${a} d='M10 10L60 25L30 60L10 10M60 25L70 70'/><circle cx='10' cy='10' r='4' fill='#fff' fill-opacity='.3'/><circle cx='60' cy='25' r='4' fill='#fff' fill-opacity='.3'/><circle cx='30' cy='60' r='4' fill='#fff' fill-opacity='.3'/></svg>`,
+    cctv: `<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><circle ${a} cx='80' cy='0' r='20'/><circle ${a} cx='80' cy='0' r='40'/><circle ${a} cx='80' cy='0' r='60'/></svg>`,
+    security: `<svg xmlns='http://www.w3.org/2000/svg' width='42' height='48'><path ${a} d='M21 2L39 13V35L21 46L3 35V13Z'/></svg>`,
+    fire: `<svg xmlns='http://www.w3.org/2000/svg' width='60' height='24'><path ${a} d='M0 12Q15 0 30 12T60 12'/></svg>`,
+    mechanics: `<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><circle ${a} cx='30' cy='30' r='14'/><circle ${a} cx='30' cy='30' r='5'/><path ${a} stroke-width='5' d='M30 10V16M30 44V50M10 30H16M44 30H50M16 16L20 20M40 40L44 44M44 16L40 20M16 44L20 40'/></svg>`,
+    automation: `<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><path ${a} d='M0 15H25V45H60M35 0V20H60'/><circle ${a} cx='25' cy='45' r='4'/><circle ${a} cx='35' cy='20' r='4'/></svg>`,
+  };
+  return `url('data:image/svg+xml,${encodeURIComponent(P[code] || P.it).replace(/'/g, '%27')}')`;
+}
+const catBg = c => c ? `background-image:${pat(c.code, c.color)},linear-gradient(135deg,${c.dark},${c.color});background-size:auto,cover;background-repeat:repeat,no-repeat` : 'background:#ccd';
+
+// ---- состояние
+let D = null, ME = { admin: false }, route = { name: 'home' };
+let cart = JSON.parse(localStorage.getItem('cart') || '{}');
+let form = JSON.parse(localStorage.getItem('form') || '{}');
+const saveCart = () => { localStorage.setItem('cart', JSON.stringify(cart)); renderBadge(); };
+const P = id => D.products.find(p => p.id === +id);
+const subOf = p => D.subs.find(s => s.id === p.sub);
+const catOf = p => { const s = subOf(p); return s && D.cats.find(c => c.id === s.cat_id); };
+
+// ======= НАСТРОЙКИ МАГАЗИНА (меняйте здесь) =======
+const CONFIG = {
+  instagram: 'https://www.instagram.com/cyberspace.az/',
+  phone: '+994774413121', phonePretty: '+994 77 441 31 21',
+  email: 'sales@cyberspace.az',
+  whatsapp: '994774413121',     // номер WhatsApp для заказов, без +
+  telegram: '',                 // username менеджера в Telegram без @, например 'cyberspace_sales' (пусто = кнопки нет)
+  map: '',                      // ссылка на Google Maps; пусто = «Скоро»
+  file: 'products.xlsx',        // файл с товарами в этой же папке
+};
+const CATALOG = [{"code":"electrical","icon":"⚡","sort":0,"color":"#F5A623","dark":"#3a2600","name":{"ru":"Электрика","az":"Elektrik","en":"Electrical"},"subcategories":[{"code":"breakers","name":{"ru":"Автоматы","az":"Avtomat açarlar","en":"Circuit breakers"}},{"code":"rcd","name":{"ru":"УЗО и дифавтоматы","az":"Diferensial avtomatlar","en":"RCD / RCBO"}},{"code":"terminals","name":{"ru":"Клеммы","az":"Klemmlər","en":"Terminals"}},{"code":"cable","name":{"ru":"Кабель и провод","az":"Kabel və naqil","en":"Cable & wire"}},{"code":"boxes","name":{"ru":"Щиты и боксы","az":"Elektrik qutuları","en":"Enclosures & boxes"}},{"code":"sockets","name":{"ru":"Розетки и выключатели","az":"Rozetka və açarlar","en":"Sockets & switches"}},{"code":"lighting","name":{"ru":"Освещение","az":"İşıqlandırma","en":"Lighting"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"it","icon":"💻","sort":1,"color":"#2F80ED","dark":"#061a3a","name":{"ru":"IT","az":"İT","en":"IT"},"subcategories":[{"code":"pc","name":{"ru":"Компьютеры","az":"Kompüterlər","en":"Computers"}},{"code":"laptops","name":{"ru":"Ноутбуки","az":"Noutbuklar","en":"Laptops"}},{"code":"servers","name":{"ru":"Серверы","az":"Serverlər","en":"Servers"}},{"code":"storage","name":{"ru":"СХД и диски","az":"Yaddaş qurğuları","en":"Storage & drives"}},{"code":"monitors","name":{"ru":"Мониторы","az":"Monitorlar","en":"Monitors"}},{"code":"peripherals","name":{"ru":"Периферия","az":"Periferiya","en":"Peripherals"}},{"code":"ups","name":{"ru":"ИБП","az":"UPS","en":"UPS"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"datacenter","icon":"🗄","sort":2,"color":"#00B8A9","dark":"#00302b","name":{"ru":"Дата-центр","az":"Data mərkəzi","en":"Data center"},"subcategories":[{"code":"racks","name":{"ru":"Серверные шкафы и стойки","az":"Server şkafları","en":"Racks & cabinets"}},{"code":"pdu","name":{"ru":"PDU","az":"PDU","en":"PDU"}},{"code":"cooling","name":{"ru":"Охлаждение","az":"Soyutma","en":"Cooling"}},{"code":"cabling","name":{"ru":"Структурированная кабельная система","az":"Struktur kabel sistemi","en":"Structured cabling"}},{"code":"monitoring","name":{"ru":"Мониторинг среды","az":"Mühit monitorinqi","en":"Environment monitoring"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"network","icon":"🌐","sort":3,"color":"#7B61FF","dark":"#1a0f45","name":{"ru":"Сетевое оборудование","az":"Şəbəkə avadanlığı","en":"Networking"},"subcategories":[{"code":"switches","name":{"ru":"Коммутаторы","az":"Kommutatorlar","en":"Switches"}},{"code":"routers","name":{"ru":"Маршрутизаторы","az":"Marşrutizatorlar","en":"Routers"}},{"code":"wifi","name":{"ru":"Wi-Fi точки доступа","az":"Wi-Fi giriş nöqtələri","en":"Wi-Fi access points"}},{"code":"firewalls","name":{"ru":"Межсетевые экраны","az":"Firewall","en":"Firewalls"}},{"code":"sfp","name":{"ru":"SFP-модули","az":"SFP modulları","en":"SFP modules"}},{"code":"patch","name":{"ru":"Патч-корды и панели","az":"Patch-kord və panellər","en":"Patch cords & panels"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"cctv","icon":"📹","sort":4,"color":"#EB5757","dark":"#3d0a0a","name":{"ru":"Видеонаблюдение","az":"Videomüşahidə","en":"CCTV cameras"},"subcategories":[{"code":"ip","name":{"ru":"IP-камеры","az":"IP kameralar","en":"IP cameras"}},{"code":"analog","name":{"ru":"Аналоговые камеры","az":"Analoq kameralar","en":"Analog cameras"}},{"code":"nvr","name":{"ru":"Видеорегистраторы","az":"Videoqeydiyyatçılar","en":"NVR / DVR"}},{"code":"ptz","name":{"ru":"PTZ-камеры","az":"PTZ kameralar","en":"PTZ cameras"}},{"code":"accessories","name":{"ru":"Аксессуары","az":"Aksesuarlar","en":"Accessories"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"security","icon":"🛡","sort":5,"color":"#27AE60","dark":"#06301a","name":{"ru":"Системы безопасности","az":"Təhlükəsizlik sistemləri","en":"Security systems"},"subcategories":[{"code":"access","name":{"ru":"Контроль доступа","az":"Giriş nəzarəti","en":"Access control"}},{"code":"intercom","name":{"ru":"Домофоны","az":"Domofonlar","en":"Intercoms"}},{"code":"alarm","name":{"ru":"Охранная сигнализация","az":"Mühafizə siqnalizasiyası","en":"Intrusion alarm"}},{"code":"locks","name":{"ru":"Электрозамки","az":"Elektrik qıfılları","en":"Electric locks"}},{"code":"turnstiles","name":{"ru":"Турникеты и шлагбаумы","az":"Turniket və şlaqbaumlar","en":"Turnstiles & barriers"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"fire","icon":"🔥","sort":6,"color":"#FF5A1F","dark":"#401400","name":{"ru":"Пожарная безопасность","az":"Yanğın təhlükəsizliyi","en":"Fire safety"},"subcategories":[{"code":"detectors","name":{"ru":"Извещатели","az":"Detektorlar","en":"Detectors"}},{"code":"panels","name":{"ru":"Пожарные панели","az":"Yanğın panelləri","en":"Fire alarm panels"}},{"code":"sirens","name":{"ru":"Оповещатели","az":"Siren və xəbərdarediciler","en":"Sounders & beacons"}},{"code":"extinguishers","name":{"ru":"Огнетушители","az":"Yanğınsöndürənlər","en":"Extinguishers"}},{"code":"suppression","name":{"ru":"Пожаротушение","az":"Yanğınsöndürmə sistemləri","en":"Suppression systems"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"mechanics","icon":"⚙️","sort":7,"color":"#8E9AAF","dark":"#1c2230","name":{"ru":"Механика","az":"Mexanika","en":"Mechanics"},"subcategories":[{"code":"fasteners","name":{"ru":"Крепёж","az":"Bərkidicilər","en":"Fasteners"}},{"code":"tools","name":{"ru":"Инструмент","az":"Alətlər","en":"Tools"}},{"code":"bearings","name":{"ru":"Подшипники","az":"Podşipniklər","en":"Bearings"}},{"code":"trays","name":{"ru":"Кабельные лотки","az":"Kabel lotokları","en":"Cable trays"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]},{"code":"automation","icon":"🤖","sort":8,"color":"#E056FD","dark":"#2e0a36","name":{"ru":"Автоматика","az":"Avtomatika","en":"Automation"},"subcategories":[{"code":"plc","name":{"ru":"Контроллеры (ПЛК)","az":"Kontrollerlər (PLC)","en":"PLC controllers"}},{"code":"relays","name":{"ru":"Реле","az":"Relelər","en":"Relays"}},{"code":"contactors","name":{"ru":"Контакторы","az":"Kontaktorlar","en":"Contactors"}},{"code":"sensors","name":{"ru":"Датчики","az":"Sensorlar","en":"Sensors"}},{"code":"drives","name":{"ru":"Частотные преобразователи","az":"Tezlik çeviriciləri","en":"Drives / VFD"}},{"code":"psu","name":{"ru":"Блоки питания","az":"Qida blokları","en":"Power supplies"}},{"code":"other","name":{"ru":"Прочее","az":"Digər","en":"Other"}}]}];
+
+const num = v => { const x = String(v ?? '').replace(/\s/g, '').replace(',', '.').replace('₼', ''); return x === '' ? null : Number(x); };
+const norm = v => String(v ?? '').trim().toLowerCase();
+const imgSrc = v => { v = String(v || '').trim(); return v || null; };
+
+async function load() {
+  const cats = CATALOG.map((c, i) => ({ id: i + 1, code: c.code, icon: c.icon, color: c.color, dark: c.dark, ru: c.name.ru, az: c.name.az, en: c.name.en }));
+  const subs = []; CATALOG.forEach((c, i) => c.subcategories.forEach(s => subs.push({ id: subs.length + 1, cat_id: i + 1, code: s.code, ru: s.name.ru, az: s.name.az, en: s.name.en })));
+  const catBy = {}, subBy = {};
+  for (const c of cats) for (const k of [c.code, c.ru, c.az, c.en]) catBy[norm(k)] = c.id;
+  for (const s of subs) for (const k of [s.code, s.ru, s.az, s.en]) subBy[s.cat_id + '|' + norm(k)] = s.id;
+  const buf = await (await fetch(CONFIG.file + '?v=' + Date.now())).arrayBuffer();
+  const wb = XLSX.read(buf);
+  const ws = wb.Sheets['Товары'] || wb.Sheets[wb.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' }).slice(1);
+  const products = [], brandNames = [];
+  rows.forEach((r, i) => {
+    const [sku, category, subcategory, brand, ru, az, en, d_ru, d_az, d_en, price, disc, , stock, photo, active] = r;
+    if (!String(sku).trim() || !String(ru).trim()) return;
+    if (['0', 'нет', 'no', 'false', 'yox'].includes(norm(active))) return;
+    const cid = catBy[norm(category)], sid = cid && subBy[cid + '|' + norm(subcategory)];
+    if (!sid) { console.warn('Строка ' + (i + 2) + ': не найден раздел/подраздел', category, subcategory); return; }
+    const p = Math.round((num(price) || 0) * 100), d = Math.min(99, Math.max(0, num(disc) || 0));
+    products.push({ id: products.length + 1, sku: String(sku).trim(), sub: sid, brand: String(brand).trim(), ru, az, en, d_ru, d_az, d_en,
+      price: p, disc: d, final: Math.round(p * (1 - d / 100)), stock: num(stock), img: imgSrc(photo) });
+    if (String(brand).trim() && !brandNames.includes(String(brand).trim())) brandNames.push(String(brand).trim());
+  });
+  let brands = [];
+  const bws = wb.Sheets['Бренды'];
+  if (bws) brands = XLSX.utils.sheet_to_json(bws, { header: 1, defval: '' }).slice(1).filter(r => String(r[0]).trim()).map((r, i) => ({ id: i + 1, name: String(r[0]).trim(), logo: imgSrc(r[1]) }));
+  for (const n of brandNames) if (!brands.some(b => norm(b.name) === norm(n))) brands.push({ id: brands.length + 1, name: n, logo: null });
+  D = { contacts: { instagram: CONFIG.instagram, phone: CONFIG.phone, phonePretty: CONFIG.phonePretty, email: CONFIG.email, map: CONFIG.map || null }, cats, subs, brands, products };
+  for (const id of Object.keys(cart)) if (!P(id)) delete cart[id];
+  saveCart();
+}
+
+function renderLangs() {
+  $('#langs').innerHTML = ['az', 'ru', 'en'].map(l => `<button class="${l === lang ? 'on' : ''}" onclick="setLang('${l}')">${l.toUpperCase()}</button>`).join('');
+  document.documentElement.lang = lang;
+}
+function setLang(l) { lang = l; localStorage.setItem('lang', l); renderLangs(); render(); }
+function renderBadge() {
+  const n = Object.values(cart).reduce((a, b) => a + b, 0);
+  $('#cartBadge').style.display = n ? '' : 'none'; $('#cartBadge').textContent = n;
+}
+function cartSum() { return Object.entries(cart).reduce((s, [id, q]) => s + (P(id) ? P(id).final * q : 0), 0); }
+function bar(text, fn) {
+  if (!text) { $('#bar').style.display = 'none'; return; }
+  $('#bar').style.display = ''; $('#barBtn').textContent = text; $('#barBtn').onclick = fn;
+}
+function cartBar() {
+  const n = Object.values(cart).reduce((a, b) => a + b, 0);
+  bar(n ? t('toCart', { n, s: money(cartSum()) }) : '', () => go('cart'));
+}
+
+const history_ = [];
+function go(name, params = {}, push = true) {
+  if (push) history_.push(route);
+  route = { name, ...params };
+  render(); window.scrollTo(0, 0);
+  if (TG) { history_.length && name !== 'home' ? TG.BackButton.show() : TG.BackButton.hide(); }
+}
+function back() { const r = history_.pop() || { name: 'home' }; route = r; render(); if (TG && (!history_.length || r.name === 'home')) TG.BackButton.hide(); }
+if (TG) TG.BackButton.onClick(back);
+
+function render() {
+  if (!D) return;
+  const v = { home, cat, search: searchView, cart: cartView }[route.name] || home;
+  v();
+}
+
+// ---- карточки товаров
+function photoBox(p, big) {
+  const c = catOf(p);
+  return `<div class="ph" style="${catBg(c)}" onclick="openP(${p.id})">
+    ${p.disc ? `<span class="tag">−${+p.disc}%</span>` : ''}
+    <div class="in">${p.img ? `<img loading="lazy" src="${p.img}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph-ic',textContent:'${c ? c.icon : '📦'}'}))">` : `<span class="ph-ic">${c ? c.icon : '📦'}</span>`}</div>
+    </div>`;
+}
+function priceHtml(p) { return `<div><span class="price">${money(p.final)}</span>${p.disc ? `<span class="old">${money(p.price)}</span>` : ''}</div>`; }
+function stockHtml(p) { return `<div class="stock" style="color:${p.stock > 0 ? 'var(--ok)' : 'var(--mute)'}">${p.stock > 0 ? '● ' + t('inStock') : '○ ' + t('onOrder')}</div>`; }
+function actHtml(p) {
+  const q = cart[p.id] || 0;
+  return q ? `<div class="step"><button onclick="qty(${p.id},-1)">−</button><span>${q}</span><button onclick="qty(${p.id},1)">+</button></div>`
+    : `<button class="pri" style="width:100%" onclick="qty(${p.id},1)">${t('add')}</button>`;
+}
+function card(p) {
+  return `<div class="pc" id="pc${p.id}">${photoBox(p)}<div class="pb">
+    <div class="nm" onclick="openP(${p.id})">${esc(nm(p))}</div>${p.brand ? `<div class="br">${esc(p.brand)}</div>` : ''}
+    ${priceHtml(p)}${stockHtml(p)}<div class="act">${actHtml(p)}</div></div></div>`;
+}
+function qty(id, d) {
+  cart[id] = Math.max(0, (cart[id] || 0) + d); if (!cart[id]) delete cart[id];
+  saveCart(); haptic();
+  document.querySelectorAll(`#pc${id} .act, #sheetAct`).forEach(el => el.innerHTML = actHtml(P(id)));
+  if (route.name === 'cart') cartView(); else cartBar();
+}
+function openP(id) {
+  const p = P(id), c = catOf(p), s = subOf(p);
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  bg.innerHTML = `<div class="sheet">${photoBox(p, true)}
+    <h2 style="margin-top:14px">${esc(nm(p))}</h2>
+    <div class="muted small">${c ? c.icon + ' ' + esc(nm(c)) : ''} › ${s ? esc(nm(s)) : ''}</div>
+    <div class="box" style="margin-top:10px">${priceHtml(p)}${stockHtml(p)}
+      <div class="small muted" style="margin-top:6px">${p.brand ? t('brand') + ': <b>' + esc(p.brand) + '</b> · ' : ''}${t('sku')}: <b>${esc(p.sku)}</b></div></div>
+    ${nm(p, 'd_') ? `<div class="box small" style="white-space:pre-wrap">${esc(nm(p, 'd_'))}</div>` : ''}
+    <div id="sheetAct">${actHtml(p)}</div>
+    <button class="ghost" style="width:100%;margin-top:8px" onclick="this.closest('.sheet-bg').remove()">${t('back')}</button></div>`;
+  document.body.append(bg);
+}
+
+// ---- главная
+const ICONS = {
+  ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+  ph: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  em: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  mp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+};
+function openLink(u) { if (TG && /^https?:/.test(u)) TG.openLink(u); else location.href = u; }
+function contactsHtml() {
+  const C = D.contacts;
+  return `<h2>${t('contact')}</h2><div class="contacts">
+    <a class="ct" onclick="openLink('${C.instagram}')"><span class="ci">${ICONS.ig}</span><b>${t('instagram')}</b><small>@cyberspace.az</small></a>
+    <a class="ct" href="tel:${C.phone}"><span class="ci">${ICONS.ph}</span><b>${t('call')}</b><small>${C.phonePretty}</small></a>
+    <a class="ct" href="mailto:${C.email}"><span class="ci">${ICONS.em}</span><b>${t('email')}</b><small>${C.email}</small></a>
+    <a class="ct ${C.map ? '' : 'off'}" onclick="${C.map ? `openLink('${esc(C.map)}')` : `toast(t('soon'))`}"><span class="ci">${ICONS.mp}</span><b>${t('map')}</b><small>${C.map ? 'Google Maps' : t('soon')}</small></a>
+  </div>`;
+}
+function home() {
+  const cnt = cid => D.products.filter(p => { const s = subOf(p); return s && s.cat_id === cid; }).length;
+  const hot = D.products.filter(p => p.disc > 0).slice(0, 8);
+  $('#app').innerHTML = `
+    <div class="search"><input id="q" placeholder="${t('search')}" onkeydown="if(event.key==='Enter')go('search',{q:this.value})"><button onclick="go('search',{q:$('#q').value})">🔎</button></div>
+    ${D.brands.length ? `<h2>${t('partners')}</h2><div class="brands">${D.brands.map(b => `<div class="brand" onclick="go('search',{q:'${esc(b.name).replace(/'/g, '')}'})">${b.logo ? `<img src="${b.logo}" alt="${esc(b.name)}">` : esc(b.name)}</div>`).join('')}</div>` : ''}
+    <h2>${t('catalog')}</h2>
+    <div class="cats">${D.cats.map(c => `<div class="cat" style="${catBg(c)}" onclick="go('cat',{id:${c.id}})"><span class="ic">${c.icon}</span><div><b>${esc(nm(c))}</b><br><small>${cnt(c.id)} ${t('items')}</small></div></div>`).join('')}</div>
+    ${hot.length ? `<h2>🔥 ${t('hot')}</h2><div class="grid">${hot.map(card).join('')}</div>` : ''}
+    ${contactsHtml()}
+    <div class="foot">CYBERSPACE · cyberspace.az</div>`;
+  cartBar();
+}
+function cat() {
+  const c = D.cats.find(x => x.id === route.id);
+  const subs = D.subs.filter(s => s.cat_id === c.id);
+  const sid = route.sub || 0;
+  const list = D.products.filter(p => sid ? p.sub === sid : subs.some(s => s.id === p.sub));
+  $('#app').innerHTML = `
+    <div class="hero" style="${catBg(c)};margin-bottom:12px"><b>${c.icon} ${esc(nm(c))}</b><span>${list.length} ${t('items')}</span></div>
+    <div class="chips"><button class="chip ${sid ? '' : 'on'}" onclick="go('cat',{id:${c.id}},false)">${t('all')}</button>
+      ${subs.map(s => { const n = D.products.filter(p => p.sub === s.id).length;
+        return `<button class="chip ${sid === s.id ? 'on' : ''}" onclick="go('cat',{id:${c.id},sub:${s.id}},false)">${esc(nm(s))}${n ? ' · ' + n : ''}</button>`; }).join('')}</div>
+    ${list.length ? `<div class="grid">${list.map(card).join('')}</div>` : `<div class="empty">${t('empty')}</div>`}`;
+  cartBar();
+}
+function searchView() {
+  const q = String(route.q || '').trim().toLowerCase();
+  const list = q ? D.products.filter(p => [p.ru, p.az, p.en, p.sku, p.brand].some(x => String(x || '').toLowerCase().includes(q))) : [];
+  $('#app').innerHTML = `<div class="search"><input id="q" value="${esc(route.q || '')}" placeholder="${t('search')}" onkeydown="if(event.key==='Enter')go('search',{q:this.value},false)"><button onclick="go('search',{q:$('#q').value},false)">🔎</button></div>
+    <div style="height:12px"></div>${list.length ? `<div class="grid">${list.map(card).join('')}</div>` : `<div class="empty">${t('nothing')}</div>`}`;
+  cartBar();
+}
+
+// ---- корзина и заказ
+function cartView() {
+  const ids = Object.keys(cart).filter(P);
+  if (!ids.length) { $('#app').innerHTML = `<h2>${t('cart')}</h2><div class="empty">🛒<br>${t('cartEmpty')}</div>`; bar(''); return; }
+  const f = form;
+  $('#app').innerHTML = `<h2>${t('cart')}</h2><div class="box">${ids.map(id => { const p = P(id);
+      return `<div class="line" id="pc${p.id}"><div class="th" style="${catBg(catOf(p))}"><div style="${p.img ? `background-image:url('${p.img}')` : ''}"></div></div>
+      <div class="grow"><div class="small" style="font-weight:600">${esc(nm(p))}</div><div class="small muted">${money(p.final)} × ${cart[id]} = <b>${money(p.final * cart[id])}</b></div></div>
+      <div class="act" style="width:150px">${actHtml(p)}</div></div>`; }).join('')}
+    <div class="line"><b class="grow">${t('total')}</b><b class="price">${money(cartSum())}</b></div></div>
+    <div class="box">
+      <label>${t('name')} *</label><input id="f_name" value="${esc(f.name || (TG && TG.initDataUnsafe.user ? [TG.initDataUnsafe.user.first_name, TG.initDataUnsafe.user.last_name].filter(Boolean).join(' ') : ''))}">
+      <label>${t('phone')} *</label><input id="f_phone" type="tel" value="${esc(f.phone || '+994 ')}">
+      <label>${t('company')}</label><input id="f_company" value="${esc(f.company || '')}">
+      <label>&nbsp;</label><div class="seg"><button id="d_delivery" class="${f.delivery !== 'pickup' ? 'on' : ''}" onclick="setDel('delivery')">🚚 ${t('delivery')}</button><button id="d_pickup" class="${f.delivery === 'pickup' ? 'on' : ''}" onclick="setDel('pickup')">🏬 ${t('pickup')}</button></div>
+      <label>${t('address')}</label><input id="f_address" value="${esc(f.address || '')}">
+      <label>${t('comment')}</label><textarea id="f_comment">${esc(f.comment || '')}</textarea>
+    </div>`;
+  document.querySelectorAll('.box input, .box textarea').forEach(el => el.oninput = saveForm);
+  bar(`${t('send')} · ${money(cartSum())}`, sendOrder);
+}
+function setDel(v) { form.delivery = v; saveForm(); $('#d_delivery').classList.toggle('on', v === 'delivery'); $('#d_pickup').classList.toggle('on', v === 'pickup'); }
+function saveForm() {
+  for (const k of ['name', 'phone', 'company', 'address', 'comment']) { const el = $('#f_' + k); if (el) form[k] = el.value; }
+  localStorage.setItem('form', JSON.stringify(form));
+}
+function orderText() {
+  const f = form, L = [];
+  L.push('🛒 CYBERSPACE — ' + t('order'));
+  Object.entries(cart).forEach(([id, q], i) => { const p = P(id); if (p) L.push(`${i + 1}. ${nm(p)} [${p.sku}] — ${q} × ${money(p.final)} = ${money(p.final * q)}`); });
+  L.push('', `${t('total')}: ${money(cartSum())}`, '', `👤 ${f.name}`, `📞 ${f.phone}`);
+  if (f.company) L.push(`🏢 ${f.company}`);
+  L.push(`${f.delivery === 'pickup' ? '🏬 ' + t('pickup') : '🚚 ' + t('delivery')}${f.address ? ': ' + f.address : ''}`);
+  if (f.comment) L.push(`💬 ${f.comment}`);
+  return L.join('\n');
+}
+function sendOrder() {
+  saveForm();
+  if (!form.name || (String(form.phone).match(/\d/g) || []).length < 7) return toast(t('fill'));
+  const text = orderText(), enc = encodeURIComponent(text);
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  bg.innerHTML = `<div class="sheet"><h2>${t('sendVia')}</h2>
+    <div class="box small" style="white-space:pre-wrap">${esc(text)}</div>
+    <button class="pri" style="width:100%;margin-bottom:8px;background:#25d366" onclick="sent('https://wa.me/${CONFIG.whatsapp}?text=${enc}')">WhatsApp</button>
+    ${CONFIG.telegram ? `<button class="pri" style="width:100%;margin-bottom:8px;background:#229ed9" onclick="copyText();sent('https://t.me/${CONFIG.telegram}')">Telegram</button>` : ''}
+    <button style="width:100%;margin-bottom:8px" onclick="copyText()">📋 ${t('copy')}</button>
+    <button class="ghost" style="width:100%" onclick="this.closest('.sheet-bg').remove()">${t('back')}</button></div>`;
+  document.body.append(bg);
+}
+function copyText() { navigator.clipboard && navigator.clipboard.writeText(orderText()).then(() => toast(t('copied'))).catch(() => {}); }
+function sent(url) {
+  if (TG && url.startsWith('https://t.me/')) TG.openTelegramLink(url); else openLink(url);
+  cart = {}; saveCart(); document.querySelectorAll('.sheet-bg').forEach(x => x.remove());
+  $('#app').innerHTML = `<div class="empty" style="color:var(--ink)"><div style="font-size:48px">✅</div><h2>${t('thanks')}</h2><button class="pri" onclick="go('home')">${t('catalog')}</button></div>`; bar('');
+}
+
+// ---- старт
+function xlsxLib() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'; s.onload = res; s.onerror = rej; document.head.append(s); });
+}
+(async () => {
+  renderLangs();
+  try { await xlsxLib(); await load(); } catch (e) { console.error(e); $('#app').innerHTML = '<div class="empty">⚠️ ' + t('err') + '</div>'; return; }
+  render();
+})();
+</script>
+</body>
+</html>
