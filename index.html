@@ -461,10 +461,11 @@ function corpView() {
   document.querySelectorAll('.box input').forEach(el => el.oninput = () => { for (const k of ['name', 'phone', 'company', 'project', 'markup']) { const e = $('#f_' + k); if (e) form[k] = e.value; } localStorage.setItem('form', JSON.stringify(form)); });
   bar('');
 }
+const mkp = () => parseFloat(String(form.markup || 0).replace(',', '.').replace(/[^\d.-]/g, '')) || 0;
 function cartOffer() {
   const ids = Object.keys(cart).filter(P);
   if (!ids.length) return null;
-  return { n: newOrderNo(), c: form.name || '', p: String(form.phone || '').replace(/\D/g, '').length > 5 ? form.phone : '', co: form.company || '', a: form.project || '', i: ids.map(id => [P(id).sku, cart[id], P(id).final]) };
+  return { n: newOrderNo(), c: form.name || '', p: String(form.phone || '').replace(/\D/g, '').length > 5 ? form.phone : '', co: form.company || '', a: form.project || '', i: ids.map(id => [P(id).sku, cart[id], Math.round(P(id).final * (1 + mkp() / 100))]) };
 }
 function estimateXlsx(src) {
   if (!src) {
@@ -476,7 +477,7 @@ function estimateXlsx(src) {
   const f = src.f || {}, bySku = {}; for (const p of ALL) bySku[p.sku] = p;
   const its = (src.i || []).filter(x => bySku[x[0]]);
   const T = INV_T[lang] || INV_T.ru, d = new Date(), z = n => String(n).padStart(2, '0'), ds = `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}`;
-  const mk = parseFloat(String(f.markup || 0).replace(',', '.')) || 0;
+  const mk = parseFloat(String(f.markup || 0).replace(',', '.').replace(/[^\d.-]/g, '')) || 0;
   const aoa = [['CYBERSPACE'], [CONFIG.phonePretty || CONFIG.phone, CONFIG.email], [], [t('estimate') + ' · ' + ds]];
   if (f.company) aoa.push([T.company, f.company]);
   if (f.name) aoa.push([t('person'), f.name]);
