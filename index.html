@@ -109,7 +109,7 @@ h3{font-size:16px;margin:14px 2px 8px}
 .inv .r{text-align:right;white-space:nowrap}
 .inv-s{display:flex;justify-content:space-between;gap:40px;margin-top:46px}.inv-s>div{flex:1;max-width:45%}
 .inv-s .ln{border-bottom:1px solid #111;height:30px}.inv-s small{color:#555;font-size:11px}
-@media print{body{background:#fff}header,.top,.bar,.noprint,#bar,.toast{display:none !important}#app{padding:0;max-width:none}.inv{padding:0;border-radius:0}}
+@media print{@page{size:A4;margin:10mm}body{background:#fff}.pl tr{break-inside:avoid}.pl h3{break-after:avoid}header,.top,.bar,.noprint,#bar,.toast{display:none !important}#app{padding:0;max-width:none}.inv{padding:0;border-radius:0}}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
 .tabs button{white-space:nowrap;min-height:38px;background:#fff;border:1px solid var(--line)}
 .tabs button.on{background:var(--ink);color:#fff}
@@ -303,7 +303,7 @@ if (TG) TG.BackButton.onClick(back);
 
 function render() {
   if (!D) return;
-  const v = { home, cat, search: searchView, cart: cartView, admin: adminView, inv: invoiceView, corp: corpView }[route.name] || home;
+  const v = { home, cat, search: searchView, cart: cartView, admin: adminView, inv: invoiceView, corp: corpView, price: priceView }[route.name] || home;
   v();
 }
 
@@ -389,7 +389,7 @@ function home() {
     <div class="search"><input id="q" placeholder="${t('search')}" onkeydown="if(event.key==='Enter')go('search',{q:this.value})"><button onclick="go('search',{q:$('#q').value})">🔎</button></div>
     ${D.brands.length ? `<h2>${t('partners')}</h2>${marquee()}` : ''}
     <div class="box" style="display:flex;gap:12px;align-items:center;cursor:pointer;border:1px solid var(--line)" onclick="go('corp')"><span style="font-size:30px">💼</span><div class="grow"><b>${t('corp')}</b><div class="small muted">${t('corpBtn')} · ${t('markup')}</div></div><span>›</span></div>
-    <h2>${t('catalog')}</h2>
+    <div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">${t('catalog')}</h2><button class="sec" style="background:#b91c1c;color:#fff;border:0" onclick="priceList()">📄 ${PL_T().btn}</button></div>
     <div class="cats">${D.cats.map(c => `<div class="cat" style="${catBg(c)}" onclick="go('cat',{id:${c.id}})"><span class="ic">${c.icon}</span><div><b>${esc(nm(c))}</b><br><small>${cnt(c.id)} ${t('items')}</small></div></div>`).join('')}</div>
     ${hot.length ? `<h2>🔥 ${t('hot')}</h2><div class="grid">${hot.map(card).join('')}</div>` : ''}
     ${contactsHtml()}
@@ -664,6 +664,51 @@ async function offerXlsx(inv) {
   if (!inv || !(inv.i || []).length) return toast('—');
   if (IN_TG) return dlViaBrowser({ k: 'offer', inv });
   try { dlBlob(await offerBlob(inv), offerName(inv)); } catch (e) { console.error(e); toast(t('err')); }
+}
+// ---- прайс-лист PDF (печать / «Сохранить как PDF»)
+const PL_T = () => ({
+  az: { btn: 'Qiymət siyahısı PDF', title: 'Qiymət siyahısı', save: 'PDF kimi yadda saxla / çap et', hint: 'Çap pəncərəsində «PDF kimi yadda saxla» seçin.', photo: 'Foto', name: 'Məhsul', sku: 'Artikul', brand: 'Brend', stock: 'Stok', price: 'Qiymət', wait: 'Fotolar yüklənir…' },
+  ru: { btn: 'Прайс-лист PDF', title: 'Прайс-лист', save: 'Сохранить PDF / печать', hint: 'В окне печати выберите «Сохранить как PDF».', photo: 'Фото', name: 'Товар', sku: 'Артикул', brand: 'Бренд', stock: 'Склад', price: 'Цена', wait: 'Загружаю фото…' },
+  en: { btn: 'Price list PDF', title: 'Price list', save: 'Save PDF / print', hint: 'In the print dialog choose “Save as PDF”.', photo: 'Photo', name: 'Product', sku: 'SKU', brand: 'Brand', stock: 'Stock', price: 'Price', wait: 'Loading photos…' }
+})[lang] || {};
+function priceList() {
+  if (IN_TG) { const u = location.origin + location.pathname + '#price'; toast(DL_T().opening); try { TG.openLink(u); } catch (e) { location.href = u; } return; }
+  go('price');
+}
+function priceView() {
+  bar('');
+  const L = PL_T(), d = new Date(), z = n => String(n).padStart(2, '0'), ds = `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}`;
+  const list = D.products.filter(p => p.active !== false);
+  let body = '';
+  for (const c of D.cats) for (const sb of D.subs.filter(x => x.cat_id === c.id)) {
+    const ps = list.filter(p => p.sub === sb.id);
+    if (!ps.length) continue;
+    body += `<tr class="plh"><td colspan="6"><h3>${c.icon} ${esc(nm(c))} › ${esc(nm(sb))} <small>(${ps.length})</small></h3></td></tr>` + ps.map(p => `<tr>
+      <td class="plp">${p.img ? `<img src="${p.img}" alt="" onerror="this.remove()">` : `<span>${c.icon}</span>`}</td>
+      <td><b>${esc(nm(p))}</b></td><td>${esc(p.brand || '')}</td><td class="mono">${esc(p.sku)}</td>
+      <td class="c">${p.stock > 0 ? p.stock : '—'}</td><td class="r"><b>${money(p.final)}</b>${p.disc ? `<br><s>${money(p.price)}</s>` : ''}</td></tr>`).join('');
+  }
+  $('#app').innerHTML = `<style>
+    .pl{background:#fff;border-radius:14px;padding:14px;color:#111}.pl table{width:100%;border-collapse:collapse;font-size:11px}
+    .pl td,.pl th{border-bottom:1px solid #e5e7eb;padding:4px 6px;vertical-align:middle;text-align:left}.pl th{background:#0b1fd6;color:#fff;font-weight:600}
+    .pl .plp{width:58px;height:58px;text-align:center}.pl .plp img{width:54px;height:54px;object-fit:contain;display:block}.pl .plp span{font-size:22px}
+    .pl h3{margin:10px 0 2px;font-size:13px;color:#0b1fd6}.pl .plh td{border-bottom:2px solid #0b1fd6}.pl .r{text-align:right;white-space:nowrap}.pl .c{text-align:center}
+    .pl .mono{font-family:monospace;font-size:10px}.pl s{color:#888;font-size:10px}.pl .hd{display:flex;align-items:center;gap:14px;border-bottom:4px solid #0b1fd6;padding-bottom:8px;margin-bottom:8px}
+    .pl .hd img{height:46px}.pl .hd div{flex:1;font-size:11px;color:#333;text-align:right}
+  </style>
+  <div class="noprint" style="display:flex;gap:8px;margin-bottom:10px"><button class="pri" style="flex:1;background:#b91c1c" id="plBtn" onclick="plPrint()">📄 ${L.save}</button><button onclick="go('home')">✕</button></div>
+  <div class="noprint small muted" style="margin-bottom:8px">${L.hint}</div>
+  <div class="pl"><div class="hd"><img src="${$('.logo').src}" alt="CYBERSPACE"><div><b style="font-size:15px;color:#111">${L.title}</b> · ${ds}<br>${CONFIG.phonePretty} · ${CONFIG.email} · instagram.com/cyberspace.az</div></div>
+  <table><thead><tr><th>${L.photo}</th><th>${L.name}</th><th>${L.brand}</th><th>${L.sku}</th><th class="c">${L.stock}</th><th class="r">${L.price}</th></tr></thead><tbody>${body}</tbody></table>
+  <div class="small muted" style="margin-top:8px">${(INV_T[lang] || INV_T.ru).cur}</div></div>`;
+}
+async function plPrint() {
+  const b = $('#plBtn'), imgs = [...document.querySelectorAll('.pl img')], L = PL_T();
+  const left = () => imgs.filter(i => i.isConnected && !i.complete).length;
+  const t0 = Date.now();
+  while (left() && Date.now() - t0 < 30000) { b.textContent = `⏳ ${L.wait} ${imgs.length - left()}/${imgs.length}`; await new Promise(r => setTimeout(r, 400)); }
+  b.textContent = '📄 ' + L.save;
+  window.print();
 }
 let INV = null;
 function invoiceView() {
@@ -1009,7 +1054,7 @@ function xlsxLib() {
   if (isAdmin()) $('#adminBtn').style.display = '';
   if (isTester()) { D.products = ALL; }
   if (await dlFromHash()) return;
-  if (!openInvoiceFromHash()) { if (location.hash === '#corp') route = { name: 'corp' }; render(); }
+  if (!openInvoiceFromHash()) { if (location.hash === '#corp') route = { name: 'corp' }; if (location.hash === '#price') route = { name: 'price' }; render(); }
   window.addEventListener('hashchange', openInvoiceFromHash);
 })();
 </script>
