@@ -455,14 +455,26 @@ function corpView() {
       <label>${t('markup')}</label><input id="f_markup" inputmode="decimal" value="${esc(f.markup || '0')}">
     </div>
     <button class="pri" style="width:100%;background:#1d6f42" onclick="estimateXlsx()">📊 ${t('corpBtn')}</button>
+    <button class="pri" style="width:100%;margin-top:8px" onclick="offerXlsx(cartOffer())">📄 ${(INV_T[lang] || INV_T.ru).xlsx}</button>
     ${TG ? `<button class="ghost" style="width:100%;margin-top:8px" onclick="openLink(location.origin+location.pathname+'#corp')">🌐 ${(INV_T[lang] || INV_T.ru).browser}</button>` : ''}`
     : `<div class="empty">🛒<br>${t('corpEmpty')}<br><br><button class="pri" onclick="go('home')">${t('catalog')}</button></div>`}`;
   document.querySelectorAll('.box input').forEach(el => el.oninput = () => { for (const k of ['name', 'phone', 'company', 'project', 'markup']) { const e = $('#f_' + k); if (e) form[k] = e.value; } localStorage.setItem('form', JSON.stringify(form)); });
   bar('');
 }
-function estimateXlsx() {
-  const f = form, ids = Object.keys(cart).filter(P);
-  if (!ids.length) return toast(t('corpEmpty'));
+function cartOffer() {
+  const ids = Object.keys(cart).filter(P);
+  if (!ids.length) return null;
+  return { n: newOrderNo(), c: form.name || '', p: String(form.phone || '').replace(/\D/g, '').length > 5 ? form.phone : '', co: form.company || '', a: form.project || '', i: ids.map(id => [P(id).sku, cart[id], P(id).final]) };
+}
+function estimateXlsx(src) {
+  if (!src) {
+    const ids = Object.keys(cart).filter(P);
+    if (!ids.length) return toast(t('corpEmpty'));
+    src = { i: ids.map(id => [P(id).sku, cart[id]]), f: { company: form.company, name: form.name, phone: form.phone, project: form.project, markup: form.markup } };
+    if (IN_TG) return dlViaBrowser({ k: 'est', ...src });
+  }
+  const f = src.f || {}, bySku = {}; for (const p of ALL) bySku[p.sku] = p;
+  const its = (src.i || []).filter(x => bySku[x[0]]);
   const T = INV_T[lang] || INV_T.ru, d = new Date(), z = n => String(n).padStart(2, '0'), ds = `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}`;
   const mk = parseFloat(String(f.markup || 0).replace(',', '.')) || 0;
   const aoa = [['CYBERSPACE'], [CONFIG.phonePretty || CONFIG.phone, CONFIG.email], [], [t('estimate') + ' · ' + ds]];
@@ -474,7 +486,7 @@ function estimateXlsx() {
   aoa.push([]);
   const head = aoa.length;
   aoa.push([T.n, t('brandCol'), t('model'), T.name, T.qty, '', T.price + ', ₼', T.sum + ', ₼', t('clientPrice') + ', ₼', t('clientSum') + ', ₼']);
-  ids.forEach((id, k) => { const p = P(id); aoa.push([k + 1, p.brand || '', p.sku, nm(p), cart[id], t('unitPc'), p.final / 100, null, null, null]); });
+  its.forEach(([sku, q], k) => { const p = bySku[sku]; aoa.push([k + 1, p.brand || '', p.sku, nm(p), q, t('unitPc'), p.final / 100, null, null, null]); });
   const last = aoa.length;
   aoa.push(['', '', '', '', '', '', T.total, null, '', null], [], [T.cur]);
   const ws = XLSX.utils.aoa_to_sheet(aoa), M = '$B$' + (mkRow + 1);
@@ -575,27 +587,73 @@ function invoiceHtml(inv) {
       <div><b>${T.gave}</b><div class="ln"></div><small>${T.fio}</small><div class="ln"></div><small>${T.sign}</small></div>
     </div></div>`;
 }
-function offerXlsx(inv) {
-  const T = INV_T[lang] || INV_T.ru, bySku = {};
-  for (const p of ALL) bySku[p.sku] = p;
+// ---- скачивание файлов: в Telegram WebView скачивание не работает, поэтому открываем внешний браузер
+const IN_TG = !!(TG && TG.initData);
+function dlBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+function dlViaBrowser(payload) {
+  const u = location.origin + location.pathname + '#dl=' + b64u(payload);
+  toast(DL_T().opening);
+  try { TG.openLink(u); } catch (e) { location.href = u; }
+}
+const DL_T = () => ({
+  az: { opening: 'Fayl brauzerdə açılır…', ready: 'Fayl hazırdır', again: 'Yenidən yüklə', back: 'Mağazaya qayıt', hint: 'Yükləmə avtomatik başlamadısa, düyməni basın.' },
+  ru: { opening: 'Открываю файл в браузере…', ready: 'Файл готов', again: 'Скачать ещё раз', back: 'Вернуться в магазин', hint: 'Если скачивание не началось само, нажмите кнопку.' },
+  en: { opening: 'Opening the file in the browser…', ready: 'File is ready', again: 'Download again', back: 'Back to the shop', hint: 'If the download did not start, press the button.' }
+})[lang] || {};
+function jszipLib() {
+  if (window.JSZip) return Promise.resolve();
+  const srcs = ['https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'];
+  return srcs.reduce((pr, u) => pr.catch(() => new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = rej; document.head.append(s); })), Promise.reject());
+}
+const xe = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Ценовое предложение по шаблону «Qiymət təklifi» (offer_template.xlsx в репозитории)
+async function offerBlob(inv) {
+  await jszipLib();
+  const buf = await (await fetch('offer_template.xlsx?v=' + IMGV)).arrayBuffer();
+  const zip = await JSZip.loadAsync(buf);
+  const bySku = {}; for (const p of ALL) bySku[p.sku] = p;
   const d = new Date(), z = n => String(n).padStart(2, '0'), ds = `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}`;
-  const aoa = [['CYBERSPACE'], [CONFIG.phonePretty || CONFIG.phone, CONFIG.email, 'instagram.com/' + CONFIG.instagram.replace(/^.*instagram.com\//, '').replace(/\/$/, '')], [],
-    [T.offer + ' № ' + (inv.n || '')], [T.date, ds], [T.client, inv.c || ''], [T.phone, inv.p || '']];
-  if (inv.co) aoa.push([T.company, inv.co]);
-  aoa.push([]);
-  const head = aoa.length;
-  aoa.push([T.n, T.sku, T.name, T.qty, T.price + ', ₼', T.sum + ', ₼']);
-  (inv.i || []).forEach(([sku, q, pr], k) => { const p = bySku[sku]; aoa.push([k + 1, sku, p ? nm(p) : sku, q, pr / 100, null]); });
-  const last = aoa.length;
-  aoa.push(['', '', '', '', T.total, null], [], [T.cur]);
-  const ws = XLSX.utils.aoa_to_sheet(aoa);
-  for (let r = head + 1; r < last; r++) { ws['F' + (r + 1)] = { t: 'n', f: `D${r + 1}*E${r + 1}`, v: (aoa[r][3] || 0) * (aoa[r][4] || 0), z: '0.00' }; ws['E' + (r + 1)].z = '0.00'; }
-  ws['F' + (last + 1)] = { t: 'n', f: `SUM(F${head + 2}:F${last})`, v: (inv.i || []).reduce((s, x) => s + x[1] * x[2] / 100, 0), z: '0.00' };
-  ws['!cols'] = [{ wch: 6 }, { wch: 18 }, { wch: 60 }, { wch: 9 }, { wch: 12 }, { wch: 14 }];
-  ws['!merges'] = [{ s: { r: 3, c: 0 }, e: { r: 3, c: 5 } }];
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, T.offer.slice(0, 31));
-  try { XLSX.writeFile(wb, `CYBERSPACE_offer_${String(inv.n || ds).replace(/[^\w.-]/g, '_')}.xlsx`); }
-  catch (e) { toast(T.browser); if (TG) openLink(invLink(inv)); }
+  const cs = (r, s, v) => `<c r="${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+  const cn = (r, s, v) => `<c r="${r}" s="${s}"><v>${v}</v></c>`;
+  const cf = (r, s, f, v) => `<c r="${r}" s="${s}"><f>${f}</f><v>${+v.toFixed(2)}</v></c>`;
+  const items = (inv.i || []).filter(x => x && x[0]);
+  let rows = '', r = 25, total = 0;
+  items.forEach(([sku, q, pr], k) => {
+    const p = bySku[sku], name = (p ? (p.az || nm(p)) : sku) + (p && p.sku && !String(p.az || nm(p)).includes(p.sku) ? ` (${p.sku})` : ''), price = (pr || 0) / 100, sum = q * price;
+    total += sum;
+    const when = p && p.stock >= q ? 'Anbarda var' : 'Sifarişlə';
+    const ht = Math.max(18.75, Math.ceil(name.length / 42) * 18.75);
+    rows += `<row r="${r}" spans="1:7" ht="${ht}" customHeight="1">${cn('A' + r, 26, k + 1)}${cs('B' + r, 27, name)}${cs('C' + r, 28, when)}${cs('D' + r, 29, 'ədəd')}${cn('E' + r, 29, q)}${cn('F' + r, 83, price)}${cf('G' + r, 31, `E${r}*F${r}`, sum)}</row>`;
+    r++;
+  });
+  const T0 = r, first = 25, vat = total * 0.18;
+  const fill = (row, s1, s2, s3) => cs('A' + row, s1[0], s1[1]) + ['B', 'C', 'D', 'E'].map(c => `<c r="${c}${row}" s="${s2}"/>`).join('') + `<c r="F${row}" s="${s3}"/>`;
+  rows += `<row r="${T0}" spans="1:7" ht="18.75">${fill(T0, [46, 'Cəmi'], 47, 48)}${cf('G' + T0, 36, items.length ? `SUM(G${first}:G${T0 - 1})` : '0', total)}</row>`;
+  rows += `<row r="${T0 + 1}" spans="1:7" ht="18.75">${fill(T0 + 1, [49, 'ƏDV 18%'], 50, 51)}${cf('G' + (T0 + 1), 37, `G${T0}*18%`, vat)}</row>`;
+  rows += `<row r="${T0 + 2}" spans="1:7" ht="19.5" thickBot="1">${fill(T0 + 2, [52, 'Yekun məbləğ ədv daxil'], 53, 54)}${cf('G' + (T0 + 2), 38, `SUM(G${T0 + 1},G${T0})`, total + vat)}</row>`;
+  rows += `<row r="${T0 + 3}" spans="1:7" ht="21" thickBot="1">${cs('A' + (T0 + 3), 56, 'Qeyd: Qiymət təklifi 7 iş günü ərzində etibarlıdır.')}${['B', 'C', 'D', 'E', 'F'].map(c => `<c r="${c}${T0 + 3}" s="57"/>`).join('')}<c r="G${T0 + 3}" s="58"/></row>`;
+  const L = T0 + 6;
+  rows += `<row r="${L}" spans="1:7">${cs('B' + L, 44, 'Sales&IT Manager                                                                                               Samir Akhundov')}${['C', 'D', 'E', 'F', 'G'].map(c => `<c r="${c}${L}" s="44"/>`).join('')}</row>`;
+  const merges = [`A${T0}:F${T0}`, `A${T0 + 1}:F${T0 + 1}`, `A${T0 + 2}:F${T0 + 2}`, `A${T0 + 3}:G${T0 + 3}`, `B${L}:G${L}`];
+  const client = [inv.co, inv.c, inv.p].filter(x => x && String(x).replace(/[\s+]/g, '').length > 1).join(', ');
+  const sp = 'xl/worksheets/sheet1.xml';
+  let x = await zip.file(sp).async('string');
+  x = x.replace('{{NO}}', xe(`№ ${inv.n || ''}   ·   Tarix: ${ds}`)).replace('{{CLIENT}}', xe('Sifarişçi:  ' + client)).replace('{{OBJECT}}', xe('Obyekt:  ' + (inv.a || '')))
+    .replace('{{SERVICE}}', xe('Xidmət:  ' + (inv.sv || 'Avadanlıqların satışı'))).replace('{{ROWS}}', () => rows)
+    .replace('{{MERGES}}', merges.map(m => `<mergeCell ref="${m}"/>`).join('')).replace('{{MC}}', String(7 + merges.length)).replace('{{LAST}}', String(L));
+  zip.file(sp, x);
+  const wb = (await zip.file('xl/workbook.xml').async('string')).replace('{{LAST}}', String(L));
+  zip.file('xl/workbook.xml', wb);
+  return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', compression: 'DEFLATE' });
+}
+const offerName = inv => `CYBERSPACE_Qiymet_teklifi_${String(inv.n || Date.now()).replace(/[^\w.-]/g, '_')}.xlsx`;
+async function offerXlsx(inv) {
+  if (!inv || !(inv.i || []).length) return toast('—');
+  if (IN_TG) return dlViaBrowser({ k: 'offer', inv });
+  try { dlBlob(await offerBlob(inv), offerName(inv)); } catch (e) { console.error(e); toast(t('err')); }
 }
 let INV = null;
 function invoiceView() {
@@ -608,6 +666,25 @@ function invoiceView() {
     <button class="pri" style="flex:1;background:#1d6f42" onclick="offerXlsx(route.inv||INV)">📊 ${T.xlsx}</button>
     ${TG ? `<button style="flex:1" onclick="openLink(invLink(route.inv||INV))">🌐 ${T.browser}</button>` : ''}
     <button onclick="go('home')">✕</button></div>${invoiceHtml(inv)}`;
+}
+async function dlFromHash() {
+  const m = location.hash.match(/^#dl=([A-Za-z0-9_-]+)/);
+  if (!m) return false;
+  let pl; try { pl = unb64u(m[1]); } catch (e) { return false; }
+  const L = DL_T();
+  const run = async () => {
+    try {
+      if (pl.k === 'offer') dlBlob(await offerBlob(pl.inv), offerName(pl.inv));
+      else if (pl.k === 'est') estimateXlsx(pl);
+    } catch (e) { console.error(e); toast(t('err')); }
+  };
+  $('#app').innerHTML = `<div class="box" style="text-align:center;padding:28px 16px"><div style="font-size:44px">📊</div><h2>${L.ready}</h2>
+    <p class="small muted">${L.hint}</p><button class="pri" style="width:100%;background:#1d6f42" id="dlAgain">⬇️ ${L.again}</button>
+    <button class="ghost" style="width:100%;margin-top:8px" onclick="history.replaceState(null,'',location.pathname);go('home')">${L.back}</button></div>`;
+  $('#dlAgain').onclick = run;
+  bar('');
+  run();
+  return true;
 }
 function openInvoiceFromHash() {
   const m = location.hash.match(/^#inv=([A-Za-z0-9_-]+)/);
@@ -921,6 +998,7 @@ function xlsxLib() {
   try { await xlsxLib(); await load(); } catch (e) { console.error(e); $('#app').innerHTML = '<div class="empty">⚠️ ' + t('err') + '</div>'; return; }
   if (isAdmin()) $('#adminBtn').style.display = '';
   if (isTester()) { D.products = ALL; }
+  if (await dlFromHash()) return;
   if (!openInvoiceFromHash()) { if (location.hash === '#corp') route = { name: 'corp' }; render(); }
   window.addEventListener('hashchange', openInvoiceFromHash);
 })();
