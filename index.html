@@ -129,7 +129,7 @@ const initData = TG ? TG.initData : '';
 const I18N = {
   az: { search: 'Axtarış: ad, brend, artikul', partners: 'Tərəfdaşlarımız və distribyusiya etdiyimiz brendlər', catalog: 'Kataloq', all: 'Hamısı',
     items: 'məhsul', add: 'Səbətə', cart: 'Səbət', cartEmpty: 'Səbət boşdur', total: 'Cəmi', checkout: 'Sifarişi rəsmiləşdir', send: 'Sifariş et',
-    inStock: 'Stokda var', onOrder: 'Sifarişlə', sku: 'Artikul', brand: 'Brend', name: 'Ad, soyad', phone: 'Telefon', company: 'Şirkət (istəyə görə)',
+    inStock: 'Stokda var', pcs: 'əd.', onOrder: 'Sifarişlə', sku: 'Artikul', brand: 'Brend', name: 'Ad, soyad', phone: 'Telefon', company: 'Şirkət (istəyə görə)',
     delivery: 'Çatdırılma', pickup: 'Özün götür', address: 'Ünvan', comment: 'Şərh', contact: 'Bizimlə əlaqə', instagram: 'Instagram', call: 'Zəng et',
     email: 'E-poçt', map: 'Xəritə', soon: 'Tezliklə', myOrders: 'Sifarişlərim', noOrders: 'Hələ sifariş yoxdur', done: 'Sifariş №{id} qəbul olundu! Tezliklə sizinlə əlaqə saxlayacağıq.',
     toCart: 'Səbət: {n} əd. — {s}', nothing: 'Heç nə tapılmadı', back: 'Geri', fill: 'Ad və telefonu daxil edin', reopen: 'Mağazanı Telegram-dan yenidən açın.',
@@ -137,7 +137,7 @@ const I18N = {
     order: 'Sifariş', empty: 'Burada hələ məhsul yoxdur', openTg: 'Sifariş vermək üçün mağazanı Telegram-da açın.', hot: 'Endirimlər', sendVia: 'Sifarişi göndərin', copy: 'Mətni kopyala', copied: 'Kopyalandı', testerMode: 'Tester rejimi', testerHint: 'Gizli məhsullar «test» işarəsi ilə görünür. Sifarişləriniz TEST kimi qeyd olunur.', feedback: 'Tester rəyi', thanks: 'Təşəkkürlər! Mesajı göndərin, tezliklə sizinlə əlaqə saxlayacağıq.' },
   ru: { search: 'Поиск: название, бренд, артикул', partners: 'Наши партнёры и бренды, которые мы дистрибутируем', catalog: 'Каталог', all: 'Все',
     items: 'товаров', add: 'В корзину', cart: 'Корзина', cartEmpty: 'Корзина пуста', total: 'Итого', checkout: 'Оформить заказ', send: 'Оформить заказ',
-    inStock: 'В наличии', onOrder: 'Под заказ', sku: 'Артикул', brand: 'Бренд', name: 'Имя и фамилия', phone: 'Телефон', company: 'Компания (необязательно)',
+    inStock: 'В наличии', pcs: 'шт.', onOrder: 'Под заказ', sku: 'Артикул', brand: 'Бренд', name: 'Имя и фамилия', phone: 'Телефон', company: 'Компания (необязательно)',
     delivery: 'Доставка', pickup: 'Самовывоз', address: 'Адрес', comment: 'Комментарий', contact: 'Связь с нами', instagram: 'Instagram', call: 'Позвонить',
     email: 'E-mail', map: 'Карта', soon: 'Скоро', myOrders: 'Мои заказы', noOrders: 'Заказов пока нет', done: 'Заказ №{id} принят! Мы скоро свяжемся с вами.',
     toCart: 'Корзина: {n} шт. — {s}', nothing: 'Ничего не найдено', back: 'Назад', fill: 'Укажите имя и телефон', reopen: 'Откройте магазин заново из Telegram.',
@@ -145,7 +145,7 @@ const I18N = {
     order: 'Заказ', empty: 'Здесь пока нет товаров', openTg: 'Чтобы оформить заказ, откройте магазин в Telegram.', hot: 'Скидки', sendVia: 'Отправьте заказ', copy: 'Скопировать текст', copied: 'Скопировано', testerMode: 'Режим тестера', testerHint: 'Скрытые товары видны с пометкой «тест». Ваши заказы помечаются как ТЕСТ.', feedback: 'Отзыв тестера', thanks: 'Спасибо! Отправьте сообщение, и мы скоро свяжемся с вами.' },
   en: { search: 'Search: name, brand, SKU', partners: 'Our partners and brands we distribute', catalog: 'Catalog', all: 'All',
     items: 'items', add: 'Add to cart', cart: 'Cart', cartEmpty: 'Your cart is empty', total: 'Total', checkout: 'Checkout', send: 'Order',
-    inStock: 'In stock', onOrder: 'On order', sku: 'SKU', brand: 'Brand', name: 'Full name', phone: 'Phone', company: 'Company (optional)',
+    inStock: 'In stock', pcs: 'pcs', onOrder: 'On order', sku: 'SKU', brand: 'Brand', name: 'Full name', phone: 'Phone', company: 'Company (optional)',
     delivery: 'Delivery', pickup: 'Pickup', address: 'Address', comment: 'Comment', contact: 'Contact us', instagram: 'Instagram', call: 'Call us',
     email: 'E-mail', map: 'Map', soon: 'Coming soon', myOrders: 'My orders', noOrders: 'No orders yet', done: 'Order #{id} received! We will contact you shortly.',
     toCart: 'Cart: {n} pcs — {s}', nothing: 'Nothing found', back: 'Back', fill: 'Enter your name and phone', reopen: 'Please reopen the shop from Telegram.',
@@ -303,7 +303,7 @@ function photoBox(p, big) {
     </div>`;
 }
 function priceHtml(p) { return `<div><span class="price">${money(p.final)}</span>${p.disc ? `<span class="old">${money(p.price)}</span>` : ''}</div>`; }
-function stockHtml(p) { return `<div class="stock" style="color:${p.stock > 0 ? 'var(--ok)' : 'var(--mute)'}">${p.stock > 0 ? '● ' + t('inStock') : '○ ' + t('onOrder')}</div>`; }
+function stockHtml(p) { return `<div class="stock" style="color:${p.stock > 0 ? 'var(--ok)' : 'var(--mute)'}">${p.stock > 0 ? '● ' + t('inStock') + ': ' + p.stock + ' ' + t('pcs') : '○ ' + t('onOrder')}</div>`; }
 function actHtml(p) {
   const q = cart[p.id] || 0;
   return q ? `<div class="step"><button onclick="qty(${p.id},-1)">−</button><span>${q}</span><button onclick="qty(${p.id},1)">+</button></div>`
