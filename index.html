@@ -61,6 +61,7 @@ h3{font-size:16px;margin:14px 2px 8px}
 .kits .kc{flex:0 0 165px}.kits .rn{height:auto;min-height:30px;font-size:12px}.kr{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#eee);cursor:pointer}.kr:last-child{border:0}.ki{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;overflow:hidden}.ki img{max-width:100%;max-height:100%;object-fit:contain}
 .cbadge{margin-left:6px;font-size:11px;font-weight:700;color:#4338ca;background:#eef2ff;border-radius:6px;padding:1px 5px;white-space:nowrap}
 .rt{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px}.rt td{padding:4px 3px;border-top:1px solid #eef0f4;vertical-align:top}.rt td:last-child{text-align:right;white-space:nowrap}
+.spec{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;margin:10px 0;font-size:13px}.spec td{padding:7px 10px;border-bottom:1px solid #eef0f4}.spec tr:last-child td{border:0}.spec td:first-child{color:var(--mute,#6b7280);width:45%}.spec td:last-child{font-weight:600}
 .flt .chk input{width:18px;height:18px;margin:0;padding:0;flex:none;accent-color:#16a34a}.flt .chk{white-space:nowrap}.flt select{flex:1 1 140px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -609,6 +610,12 @@ function addKit(id) {
   saveCart(); haptic(); document.querySelectorAll('.sheet-bg').forEach(x => x.remove());
   toast('✅ ' + KT().added); renderBadge(); if (route.name === 'cart') cartView(); else cartBar();
 }
+function descHtml(d) {
+  d = String(d || '').trim(); if (!d) return '';
+  const ls = d.split('\n').map(x => x.trim()).filter(Boolean), kv = ls.filter(x => /^[^:]{2,40}:\s/.test(x));
+  if (kv.length && kv.length === ls.length) return `<table class="spec">${kv.map(x => { const i = x.indexOf(':'); return `<tr><td>${esc(x.slice(0, i))}</td><td>${esc(x.slice(i + 1).trim())}</td></tr>`; }).join('')}</table>`;
+  return `<div class="box small" style="white-space:pre-wrap">${esc(d)}</div>`;
+}
 function openP(id) {
   const p = P(id), c = catOf(p), s = subOf(p); ev('v', p.sku);
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
@@ -618,7 +625,7 @@ function openP(id) {
     <div class="muted small">${c ? c.icon + ' ' + esc(nm(c)) : ''} › ${s ? esc(nm(s)) : ''}</div>
     <div class="box" style="margin-top:10px">${priceHtml(p)}${stockHtml(p)}
       <div class="small muted" style="margin-top:6px">${p.brand ? t('brand') + ': <b>' + esc(p.brand) + '</b> · ' : ''}${t('sku')}: <b>${esc(p.sku)}</b></div></div>
-    ${nm(p, 'd_') ? `<div class="box small" style="white-space:pre-wrap">${esc(nm(p, 'd_'))}</div>` : ''}
+    ${descHtml(nm(p, 'd_'))}
     <div id="sheetAct">${actHtml(p)}</div>
     ${p.stock > 0 ? '' : `<button class="sec" style="width:100%;margin-top:8px" onclick="askPrice(${p.id})">${RT().ask}</button>`}
     ${relHtml(p)}
