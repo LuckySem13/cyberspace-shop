@@ -64,6 +64,20 @@ def main():
     prices = {}
     if CFG['update_prices']:
         flt = {}
+        if not CFG.get('price_type_key'):
+            # Вид цены ищем по названию. Без него цены не обновляем: иначе в магазин могут попасть закупочные цены.
+            try:
+                kinds = odata(CFG.get('price_types_catalog', 'Catalog_ВидыЦен'), {'$select': 'Ref_Key,Description,DeletionMark'})
+            except Exception as e:
+                kinds = []; log('Виды цен не прочитаны:', e)
+            want = norm_name(CFG.get('price_type_name'))
+            hit = [k for k in kinds if norm_name(k.get('Description')) == want and not k.get('DeletionMark')]
+            if hit:
+                CFG['price_type_key'] = hit[0]['Ref_Key']
+            elif len(kinds) != 1:
+                summary('⚠️ Цены не обновлены: не найден вид цен «' + str(CFG.get('price_type_name')) + '». Есть: ' + ', '.join(str(k.get('Description')) for k in kinds) + '. Впишите нужный в sync1c/config.json → price_type_name.')
+                CFG['update_prices'] = False
+    if CFG['update_prices']:
         if CFG.get('price_type_key'):
             flt['$filter'] = f"{CFG['price_type_field']} eq guid'{CFG['price_type_key']}'"
         for r in odata(CFG['price_entity'], flt):
@@ -74,7 +88,14 @@ def main():
     stock = {}
     if CFG['update_stock']:
         wh = set(CFG.get('warehouse_keys') or [])
-        for r in odata(CFG['stock_entity']):
+        rows, cands = None, CFG.get('stock_candidates') or [[CFG['stock_entity'], CFG['stock_value_field'], CFG['stock_warehouse_field']]]
+        for ent, vf, wf in cands:
+            try:
+                rows = odata(ent); CFG['stock_value_field'], CFG['stock_warehouse_field'] = vf, wf; log('Остатки из', ent); break
+            except urllib.error.HTTPError as e:
+                log('Нет регистра', ent, e.code)
+        if rows is None: raise SystemExit('Не найден регистр остатков в 1С (проверьте, что он опубликован в OData)')
+        for r in rows:
             if wh and r.get(CFG['stock_warehouse_field']) not in wh: continue
             k = r[CFG['stock_item_field']]
             stock[k] = stock.get(k, 0) + (num(r.get(CFG['stock_value_field'])) or 0)

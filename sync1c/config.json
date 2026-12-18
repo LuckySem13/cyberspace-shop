@@ -8,13 +8,33 @@
   "price_value_field": "Цена",
   "price_type_field": "ВидЦен_Key",
   "price_type_key": "",
-  "stock_entity": "AccumulationRegister_ТоварыНаСкладах/Balance()",
+  "stock_entity": "AccumulationRegister_ЗапасыНаСкладах/Balance()",
   "stock_item_field": "Номенклатура_Key",
-  "stock_value_field": "ВНаличииBalance",
-  "stock_warehouse_field": "Склад_Key",
+  "stock_value_field": "КоличествоBalance",
+  "stock_warehouse_field": "СтруктурнаяЕдиница_Key",
   "warehouse_keys": [],
   "update_prices": true,
   "update_stock": true,
   "collect_new_items": true,
-  "min_match_share": 0.5
+  "min_match_share": 0.5,
+  "_config": "1С: Управление небольшой фирмой для Азербайджана (УНФ), редакция 1.6.27",
+  "price_type_name": "Основная цена продажи",
+  "price_types_catalog": "Catalog_ВидыЦен",
+  "stock_candidates": [
+    [
+      "AccumulationRegister_ЗапасыНаСкладах/Balance()",
+      "КоличествоBalance",
+      "СтруктурнаяЕдиница_Key"
+    ],
+    [
+      "AccumulationRegister_Запасы/Balance()",
+      "КоличествоBalance",
+      "СтруктурнаяЕдиница_Key"
+    ],
+    [
+      "AccumulationRegister_ТоварыНаСкладах/Balance()",
+      "ВНаличииBalance",
+      "Склад_Key"
+    ]
+  ]
 }
