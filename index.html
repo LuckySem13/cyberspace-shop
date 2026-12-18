@@ -64,6 +64,8 @@ h3{font-size:16px;margin:14px 2px 8px}
 .spec{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;margin:10px 0;font-size:13px}.spec td{padding:7px 10px;border-bottom:1px solid #eef0f4}.spec tr:last-child td{border:0}.spec td:first-child{color:var(--mute,#6b7280);width:45%}.spec td:last-child{font-weight:600}
 .pdfmode{width:700px!important;max-width:none!important;background:#fff;padding:0!important;box-shadow:none!important}
 .cbl{max-height:260px;overflow:auto;border:1px solid #e3e5ee;border-radius:10px;background:#fff}.cbr{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #f0f1f5;font-size:13px;cursor:pointer}.cbr input[type=checkbox]{width:18px;height:18px;margin:0;flex:none;accent-color:#0b1fd6}.cbr .cb_v{width:62px;padding:5px 6px;margin:0;flex:none;height:32px}.cbr .grow{flex:1;min-width:0}
+.amenu-b{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;margin-bottom:10px;background:#fff;border:1px solid #e3e5ee;border-radius:12px;font-size:15px;text-align:left}.amenu-b span:first-child{font-size:20px}.amenu-b .grow{flex:1}
+.amenu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-2px 0 12px}.amenu button{padding:12px 10px;border-radius:12px;background:#fff;border:1px solid #e3e5ee;font-size:14px;text-align:left}.amenu button.on{background:#0b1fd6;color:#fff;border-color:#0b1fd6}
 .flt .chk input{width:18px;height:18px;margin:0;padding:0;flex:none;accent-color:#16a34a}.flt .chk{white-space:nowrap}.flt select{flex:1 1 140px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -1366,7 +1368,9 @@ async function adminView() {
   bar('');
   if (!isAdmin()) { $('#app').innerHTML = '<div class="empty">⛔</div>'; return; }
   const tabs = [['orders', '📦 Заказы'], ['companies', '🤝 Партнёры'], ['report', '📊 Отчёт'], ['products', '🏷 Товары'], ['add', '➕ Добавить'], ['disc', '🔥 Скидки'], ['excel', '📥 Excel'], ['brands', '🏢 Бренды'], ['testers', '🧪 Тестеры'], ['settings', '⚙️ Настройки'], ['inv', '🧾 Накладная']];
-  $('#app').innerHTML = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${A.tab === k ? 'on' : ''}" onclick="A.tab='${k}';adminView()">${n}</button>`).join('')}</div><div id="adm"><div class="empty">Загружаю данные из GitHub…</div></div>`;
+  const cur = (tabs.find(x => x[0] === A.tab) || tabs[0])[1];
+  $('#app').innerHTML = `<button class="amenu-b" onclick="A.menu=!A.menu;adminView()"><span>☰</span><b class="grow">${cur}</b><span class="muted">${A.menu ? '▲' : 'Меню ▼'}</span></button>
+    ${A.menu ? `<div class="amenu">${tabs.map(([k, n]) => `<button class="${A.tab === k ? 'on' : ''}" onclick="A.tab='${k}';A.menu=false;adminView()">${n}</button>`).join('')}</div>` : ''}<div id="adm"><div class="empty">Загружаю данные из GitHub…</div></div>`;
   try {
     if (A.tab === 'inv') return admInvoice();
     if (A.tab === 'orders') return admOrders();
