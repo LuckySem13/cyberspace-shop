@@ -1297,6 +1297,7 @@ const safeName = s => String(s).replace(/[^A-Za-z0-9_-]+/g, '_');
 
 // ---- версии магазина (номер растёт при каждом обновлении кода)
 const VERSIONS = [
+  [28, '18.12.2026', 'Формат версии 1.2.0.N, уведомление об обновлении «с какой на какую» в магазине и в боте'],
   [27, '18.12.2026', 'Номер версии в магазине и история версий в админке'],
   [26, '18.12.2026', 'Админка: статусы заказов в раскрывающемся меню'],
   [25, '18.12.2026', 'Админка: общее меню ☰ со всеми разделами'],
@@ -1325,10 +1326,24 @@ const VERSIONS = [
   [2, '17.12.2026', 'Каталог, языки, админка, тестеры'],
   [1, '17.12.2026', 'Первая версия'],
 ];
-const APP_VER = VERSIONS[0][0];
+const VP = n => '1.2.0.' + n, APP_VER = VP(VERSIONS[0][0]);
+// Админу при первом открытии новой версии: плашка «обновление с … на …» и сообщение от бота.
+function verCheck() {
+  if (!isAdmin()) return;
+  const cur = VERSIONS[0][0], last = +localStorage.getItem('seenVer') || cur - 1;
+  if (last >= cur) return;
+  localStorage.setItem('seenVer', cur);
+  const news = VERSIONS.filter(v => v[0] > last);
+  const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  bg.innerHTML = `<div class="sheet"><h2>🆕 Обновление ${VP(last)} → ${VP(cur)}</h2>
+    <div class="box small">${news.map(([v, d, txt]) => `<div style="padding:5px 0"><b>${VP(v)}</b> · ${esc(txt)}</div>`).join('')}</div>
+    <button class="pri" style="width:100%" onclick="this.closest('.sheet-bg').remove()">OK</button></div>`;
+  document.body.append(bg);
+  if (CONFIG.api && TG && TG.initData) api('/api/admin', { initData: TG.initData, action: 'version', from: VP(last), to: VP(cur), notes: news.map(([v, d, txt]) => VP(v) + ' — ' + txt) }).catch(() => {});
+}
 function admVersions() {
   $('#adm').innerHTML = `<div class="box"><b>Сейчас: версия ${APP_VER}</b> <span class="muted small">от ${VERSIONS[0][1]}</span></div>
-    <div class="box" style="padding:4px 12px">${VERSIONS.map(([v, d, txt]) => `<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eef0f4"><b style="min-width:34px">v${v}</b><div class="grow small">${esc(txt)}<div class="muted">${d}</div></div></div>`).join('')}</div>`;
+    <div class="box" style="padding:4px 12px">${VERSIONS.map(([v, d, txt]) => `<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eef0f4"><b style="min-width:62px">${VP(v)}</b><div class="grow small">${esc(txt)}<div class="muted">${d}</div></div></div>`).join('')}</div>`;
 }
 // ---- админка: партнёры и мини-отчёт
 const admApi = (action, extra = {}) => api('/api/admin', { initData: TG ? TG.initData : '', action, ...extra });
@@ -1403,9 +1418,9 @@ async function admReport() {
 async function adminView() {
   bar('');
   if (!isAdmin()) { $('#app').innerHTML = '<div class="empty">⛔</div>'; return; }
-  const tabs = [['orders', '📦 Заказы'], ['companies', '🤝 Партнёры'], ['report', '📊 Отчёт'], ['products', '🏷 Товары'], ['add', '➕ Добавить'], ['disc', '🔥 Скидки'], ['excel', '📥 Excel'], ['brands', '🏢 Бренды'], ['testers', '🧪 Тестеры'], ['settings', '⚙️ Настройки'], ['inv', '🧾 Накладная'], ['ver', `🆕 Версии · v${APP_VER}`]];
+  const tabs = [['orders', '📦 Заказы'], ['companies', '🤝 Партнёры'], ['report', '📊 Отчёт'], ['products', '🏷 Товары'], ['add', '➕ Добавить'], ['disc', '🔥 Скидки'], ['excel', '📥 Excel'], ['brands', '🏢 Бренды'], ['testers', '🧪 Тестеры'], ['settings', '⚙️ Настройки'], ['inv', '🧾 Накладная'], ['ver', `🆕 Версии · ${APP_VER}`]];
   const cur = (tabs.find(x => x[0] === A.tab) || tabs[0])[1];
-  $('#app').innerHTML = `<button class="amenu-b" onclick="A.menu=!A.menu;adminView()"><span>☰</span><b class="grow">${cur}</b><span class="muted small">v${APP_VER}</span><span class="muted">${A.menu ? '▲' : 'Меню ▼'}</span></button>
+  $('#app').innerHTML = `<button class="amenu-b" onclick="A.menu=!A.menu;adminView()"><span>☰</span><b class="grow">${cur}</b><span class="muted small">${APP_VER}</span><span class="muted">${A.menu ? '▲' : 'Меню ▼'}</span></button>
     ${A.menu ? `<div class="amenu">${tabs.map(([k, n]) => `<button class="${A.tab === k ? 'on' : ''}" onclick="A.tab='${k}';A.menu=false;adminView()">${n}</button>`).join('')}</div>` : ''}<div id="adm"><div class="empty">Загружаю данные из GitHub…</div></div>`;
   try {
     if (A.tab === 'inv') return admInvoice();
@@ -1608,7 +1623,7 @@ function xlsxLib() {
 (async () => {
   renderLangs();
   try { await xlsxLib(); await load(); } catch (e) { console.error(e); $('#app').innerHTML = '<div class="empty">⚠️ ' + t('err') + '</div>'; return; }
-  if (isAdmin()) $('#adminBtn').style.display = '';
+  if (isAdmin()) { $('#adminBtn').style.display = ''; setTimeout(verCheck, 800); }
   if (isTester()) { D.products = ALL; }
   corpRefresh();
   if (await dlFromHash()) return;

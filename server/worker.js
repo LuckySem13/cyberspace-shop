@@ -294,6 +294,14 @@ async function adminApi(req, env) {
     o.stockOff = Date.now(); delete o.stockPending; await saveOrder(env, o);
     return json(req, { order: o });
   }
+  if (b.action === 'version') {
+    const to = clean(b.to, 20);
+    if (!to || (await env.ORDERS.get('ver')) === to) return json(req, { ok: true, dup: true });
+    await env.ORDERS.put('ver', to);
+    const notes = (Array.isArray(b.notes) ? b.notes : []).slice(0, 30).map(x => '• ' + esc(clean(x, 200)));
+    for (const a of admins(env)) await trySend(env, a, `🆕 <b>Магазин CYBERSPACE обновлён</b>\n${esc(clean(b.from, 20))} → <b>${esc(to)}</b>\n\n${notes.join('\n')}`);
+    return json(req, { ok: true });
+  }
   if (b.action === 'stats') return json(req, await stats(env, Math.max(1, Math.min(90, +b.days || 30))));
   if (b.action === 'companies') {
     const list = (await Promise.all((await coIdx(env)).map(id => getCo(env, id)))).filter(Boolean);
