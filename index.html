@@ -1137,9 +1137,10 @@ async function admOrders() {
   const list = A.orders.filter(o => f === 'all' || (f === 'open' ? !['done', 'cancelled'].includes(o.status) : o.status === f));
   const cnt = k => A.orders.filter(o => k === 'open' ? !['done', 'cancelled'].includes(o.status) : k === 'all' || o.status === k).length;
   const dt = ms => { const x = new Date(ms), z = n => String(n).padStart(2, '0'); return `${z(x.getDate())}.${z(x.getMonth() + 1)} ${z(x.getHours())}:${z(x.getMinutes())}`; };
-  box.innerHTML = `<div class="chips" style="margin-bottom:8px">${[['open', 'Активные'], ['new', OST.new], ['work', OST.work], ['done', OST.done], ['cancelled', OST.cancelled], ['all', 'Все']].map(([k, n]) =>
-      `<button class="chip ${f === k ? 'on' : ''}" onclick="A.ofilter='${k}';admOrders()">${n} · ${cnt(k)}</button>`).join('')}
-      <button class="chip" onclick="admOrders()">🔄</button></div>
+  const FL = [['open', '📋 Активные'], ['new', OST.new], ['work', OST.work], ['done', OST.done], ['cancelled', OST.cancelled], ['all', '🗂 Все']], fcur = FL.find(x => x[0] === f) || FL[0];
+  box.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:${A.omenu ? 8 : 10}px"><button class="amenu-b" style="margin:0;flex:1" onclick="A.omenu=!A.omenu;admOrders()"><b class="grow">${fcur[1]} · ${cnt(fcur[0])}</b><span class="muted">${A.omenu ? '▲' : 'Статус ▼'}</span></button>
+      <button class="amenu-b" style="margin:0;width:auto" onclick="admOrders()">🔄</button></div>
+    ${A.omenu ? `<div class="amenu">${FL.map(([k, n]) => `<button class="${f === k ? 'on' : ''}" onclick="A.ofilter='${k}';A.omenu=false;admOrders()">${n} · ${cnt(k)}</button>`).join('')}</div>` : ''}
     ${list.map((o, k) => `<div class="box" style="border-left:4px solid ${o.status === 'new' ? '#f59e0b' : o.status === 'work' ? '#0b1fd6' : o.status === 'done' ? '#16a34a' : '#9ca3af'}">
       <div style="display:flex;justify-content:space-between;gap:8px"><b>${({ partner: '🤝 Заявка партнёра ', request: '📩 Запрос цены ', offer: '📊 Из предложения ' })[o.kind] || ''}№ ${esc(o.n)}${o.test ? ' 🧪' : ''}</b><span class="small" style="background:${OSTC[o.status]};border-radius:6px;padding:2px 6px">${OST[o.status] || o.status}</span></div>
       <div class="small muted">${dt(o.created)} · ${o.delivery === 'pickup' ? '🏬 самовывоз' : '🚚 доставка'}${o.a ? ': ' + esc(o.a) : ''}</div>
