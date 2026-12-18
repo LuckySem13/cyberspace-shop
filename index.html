@@ -63,6 +63,7 @@ h3{font-size:16px;margin:14px 2px 8px}
 .rt{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px}.rt td{padding:4px 3px;border-top:1px solid #eef0f4;vertical-align:top}.rt td:last-child{text-align:right;white-space:nowrap}
 .spec{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;margin:10px 0;font-size:13px}.spec td{padding:7px 10px;border-bottom:1px solid #eef0f4}.spec tr:last-child td{border:0}.spec td:first-child{color:var(--mute,#6b7280);width:45%}.spec td:last-child{font-weight:600}
 .pdfmode{width:700px!important;max-width:none!important;background:#fff;padding:0!important;box-shadow:none!important}
+.cbl{max-height:260px;overflow:auto;border:1px solid #e3e5ee;border-radius:10px;background:#fff}.cbr{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #f0f1f5;font-size:13px;cursor:pointer}.cbr input[type=checkbox]{width:18px;height:18px;margin:0;flex:none;accent-color:#0b1fd6}.cbr .cb_v{width:62px;padding:5px 6px;margin:0;flex:none;height:32px}.cbr .grow{flex:1;min-width:0}
 .flt .chk input{width:18px;height:18px;margin:0;padding:0;flex:none;accent-color:#16a34a}.flt .chk{white-space:nowrap}.flt select{flex:1 1 140px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -1298,18 +1299,26 @@ async function admCompanies() {
   const box = $('#adm'); if (!CONFIG.api) { box.innerHTML = NOAPI; return; }
   box.innerHTML = '<div class="empty">Загружаю…</div>';
   try { A.cos = (await admApi('companies')).companies || []; } catch (e) { box.innerHTML = `<div class="box err">Ошибка: ${esc(e.message)}. Откройте админку внутри Telegram.</div>`; return; }
-  const c = A.coDraft || null, brands = [...new Set(ALL.map(p => p.brand).filter(Boolean))].sort();
+  const c = A.coDraft || null, bc = {}; for (const p of ALL) if (p.brand) bc[p.brand] = (bc[p.brand] || 0) + 1;
+  for (const b of Object.keys((c && c.brands) || {})) bc[b] = bc[b] || 0;
+  const brands = Object.entries(bc).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const form_ = x => `<div class="box"><b>${x.id ? '✏️ ' + esc(x.name) : '➕ Новый партнёр'}</b>
     <label>Название компании *</label><input id="co_name" value="${esc(x.name || '')}">
     <label>Телефоны для входа * (через запятую)</label><input id="co_ph" value="${esc((x.phones || []).map(p => /^\d{9}$/.test(p) ? '+994' + p : p).join(', ') || x.phonesRaw || '')}">
     <label>VÖEN</label><input id="co_voen" value="${esc(x.voen || '')}">
     <label>Контактное лицо</label><input id="co_man" value="${esc(x.manager || '')}">
     <label>Общая скидка, %</label><input id="co_disc" inputmode="decimal" value="${esc(x.disc || '')}">
-    <label>Скидки по брендам (Бренд=%, через точку с запятой)</label><input id="co_br" list="co_bl" placeholder="Schneider Electric=15; ABB=12" value="${esc(Object.entries(x.brands || {}).map(([b, v]) => b + '=' + v).join('; '))}">
-    <datalist id="co_bl">${brands.map(b => `<option value="${esc(b)}=">`).join('')}</datalist>
+    <label>Скидки по брендам</label>
+    <div class="small muted">Отметьте бренды галочками, впишите % и нажмите «Применить к отмеченным». Для бренда без галочки действует общая скидка.</div>
+    <input id="cb_q" placeholder="🔎 Найти бренд" oninput="cbFilter(this.value)" style="margin:6px 0">
+    <div style="display:flex;gap:6px;margin-bottom:6px;align-items:center"><input id="cb_all" inputmode="decimal" placeholder="%" style="width:70px;margin:0"><button style="flex:1" onclick="cbApply()">Применить к отмеченным</button></div>
+    <div id="cb_list" class="cbl">${brands.map(([b, n]) => { const v = (x.brands || {})[b];
+      return `<label class="cbr" data-b="${esc(b.toLowerCase())}"><input type="checkbox" class="cb_c" data-b="${esc(b)}" ${v ? 'checked' : ''} onchange="cbRow(this)"><span class="grow">${esc(b)} <span class="muted">· ${n}</span></span><input class="cb_v" inputmode="decimal" placeholder="%" value="${v || ''}" oninput="this.closest('.cbr').querySelector('.cb_c').checked=!!this.value.trim();cbCount()"></label>`; }).join('')}</div>
+    <div class="small muted" id="cb_cnt" style="margin-top:4px"></div>
     <label>Заметка</label><input id="co_note" value="${esc(x.note || '')}">
     <div class="small muted" style="margin-top:6px">Скидка считается от базовой цены. Если на товар уже есть акция и она выгоднее, партнёр видит акционную цену.</div>
     <div style="display:flex;gap:8px;margin-top:10px"><button class="pri grow" onclick="coSave('${esc(x.id || '')}')">💾 Сохранить</button><button class="ghost" onclick="A.coDraft=null;admCompanies()">Отмена</button></div></div>`;
+  setTimeout(cbCount, 0);
   box.innerHTML = `${c ? form_(c) : `<button class="pri" style="width:100%;margin-bottom:10px" onclick="A.coDraft={};admCompanies()">➕ Добавить партнёра</button>`}
     <div class="small muted" style="margin-bottom:6px">Партнёр входит в 💼 по своему телефону, код приходит ему в Telegram-бот. Заявки «Стать партнёром» приходят во вкладку 📦 Заказы.</div>
     ${A.cos.map((x, k) => `<div class="box"><div style="display:flex;justify-content:space-between;gap:8px"><b>🏢 ${esc(x.name)}</b><span class="small">${x.tg && x.tg.length ? '✅ входил' : '— ещё не входил'}</span></div>
@@ -1318,9 +1327,13 @@ async function admCompanies() {
       ${x.note ? `<div class="small muted">${esc(x.note)}</div>` : ''}
       <div style="display:flex;gap:6px;margin-top:8px"><button onclick="A.coDraft=A.cos[${k}];admCompanies();scrollTo(0,0)">✏️ Изменить</button><button class="ghost" onclick="coDel('${esc(x.id)}')">🗑 Удалить</button></div></div>`).join('') || '<div class="empty">Партнёров пока нет</div>'}`;
 }
+function cbFilter(q) { q = q.trim().toLowerCase(); document.querySelectorAll('.cbr').forEach(r => r.style.display = !q || r.dataset.b.includes(q) ? '' : 'none'); }
+function cbRow(c) { const v = c.closest('.cbr').querySelector('.cb_v'); if (c.checked && !v.value.trim() && $('#cb_all').value.trim()) v.value = $('#cb_all').value.trim(); if (!c.checked) v.value = ''; cbCount(); }
+function cbApply() { const p = $('#cb_all').value.trim(); if (!p) return toast('Впишите %'); let n = 0; document.querySelectorAll('.cb_c:checked').forEach(c => { c.closest('.cbr').querySelector('.cb_v').value = p; n++; }); toast(n ? `${p}% для ${n} брендов` : 'Отметьте бренды галочками'); cbCount(); }
+function cbCount() { const n = document.querySelectorAll('.cb_c:checked').length, e = $('#cb_cnt'); if (e) e.textContent = n ? 'Отмечено брендов: ' + n : ''; }
 async function coSave(id) {
   const v = k => $('#co_' + k).value.trim(), brands = {};
-  for (const part of v('br').split(/[;\n]/)) { const m = part.match(/^(.+?)\s*=\s*([\d.,]+)/); if (m) brands[m[1].trim()] = parseFloat(m[2].replace(',', '.')); }
+  document.querySelectorAll('.cb_c:checked').forEach(c => { const p = parseFloat(c.closest('.cbr').querySelector('.cb_v').value.replace(',', '.')); if (p > 0) brands[c.dataset.b] = p; });
   const company = { id: id || undefined, name: v('name'), phones: v('ph'), voen: v('voen'), manager: v('man'), disc: parseFloat(v('disc').replace(',', '.')) || 0, brands, note: v('note') };
   if (!company.name || !company.phones) return toast('Укажите название и телефон');
   try { await admApi('company_save', { company }); toast('✅ Сохранено'); A.coDraft = null; admCompanies(); }
