@@ -59,6 +59,8 @@ h3{font-size:16px;margin:14px 2px 8px}
 .flt select{max-width:180px}.flt .chk{display:flex;align-items:center;gap:6px;border:1px solid #e3e5ee;border-radius:10px;padding:6px 10px;font-size:13px;background:#fff;cursor:pointer}.flt .chk.on{border-color:#16a34a;background:#e8f6ee}
 .flt .pr2{display:flex;align-items:center;gap:4px}.flt .pr2 input{width:92px}
 .kits .kc{flex:0 0 165px}.kits .rn{height:auto;min-height:30px;font-size:12px}.kr{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#eee);cursor:pointer}.kr:last-child{border:0}.ki{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;overflow:hidden}.ki img{max-width:100%;max-height:100%;object-fit:contain}
+.cbadge{margin-left:6px;font-size:11px;font-weight:700;color:#4338ca;background:#eef2ff;border-radius:6px;padding:1px 5px;white-space:nowrap}
+.rt{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px}.rt td{padding:4px 3px;border-top:1px solid #eef0f4;vertical-align:top}.rt td:last-child{text-align:right;white-space:nowrap}
 .flt .chk input{width:18px;height:18px;margin:0;padding:0;flex:none;accent-color:#16a34a}.flt .chk{white-space:nowrap}.flt select{flex:1 1 140px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -269,6 +271,7 @@ function parseWB(wb) {
   if (typeof isTester === 'function' && isTester()) D.products = all;
   for (const id of Object.keys(cart)) if (!P(id)) delete cart[id];
   saveCart();
+  if (typeof applyCorp === 'function') applyCorp();
 }
 async function load() {
   const buf = await (await fetch(CONFIG.file + '?v=' + Date.now(), { cache: 'no-store' })).arrayBuffer();
@@ -312,7 +315,7 @@ if (TG) TG.BackButton.onClick(back);
 
 function render() {
   if (!D) return;
-  const v = { home, cat, search: searchView, cart: cartView, admin: adminView, inv: invoiceView, corp: corpView, price: priceView }[route.name] || home;
+  const v = { home, cat, search: searchView, cart: cartView, admin: adminView, inv: invoiceView, corp: corpView, price: priceView, offers: offersView }[route.name] || home;
   v();
 }
 
@@ -324,7 +327,7 @@ function photoBox(p, big) {
     <div class="in">${p.img ? `<img loading="lazy" src="${p.img}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph-ic',textContent:'${c ? c.icon : '📦'}'}))">` : `<span class="ph-ic">${c ? c.icon : '📦'}</span>`}</div>
     </div>`;
 }
-function priceHtml(p) { return `<div><span class="price">${money(p.final)}</span>${p.disc ? `<span class="old">${money(p.price)}</span>` : ''}</div>`; }
+function priceHtml(p) { return `<div><span class="price">${money(p.final)}</span>${p.final < p.price ? `<span class="old">${money(p.price)}</span>` : ''}${p.corp ? `<span class="cbadge">💼 −${p.corp}%</span>` : ''}</div>`; }
 function stockHtml(p) { return `<div class="stock" style="color:${p.stock > 0 ? 'var(--ok)' : 'var(--mute)'}">${p.stock > 0 ? '● ' + t('inStock') + ': ' + p.stock + ' ' + t('pcs') : '○ ' + t('onOrder')}</div>`; }
 function actHtml(p) {
   const q = cart[p.id] || 0;
@@ -347,6 +350,7 @@ function card(p) {
     ${priceHtml(p)}${stockHtml(p)}<div class="act">${actHtml(p)}</div></div></div>`;
 }
 function qty(id, d) {
+  if (d > 0 && P(id)) ev('c', P(id).sku);
   cart[id] = Math.max(0, (cart[id] || 0) + d); if (!cart[id]) delete cart[id];
   saveCart(); haptic();
   document.querySelectorAll(`#pc${id} .act, #sheetAct`).forEach(el => el.innerHTML = actHtml(P(id)));
@@ -429,6 +433,126 @@ async function askSend(id) {
   openLink(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`);
   document.querySelectorAll('.sheet-bg').forEach(x => x.remove());
 }
+// ---- кабинет партнёра (персональные цены, история предложений, заявка «Стать партнёром»)
+const CT = () => ({
+  az: { login: 'Tərəfdaş kabineti', loginHint: 'Fərdi qiymətlər və təkliflər tarixçəsi. Telefon nömrənizi daxil edin, kod Telegram botuna gələcək.', getCode: 'Kodu al', code: 'Botdan gələn kod', enter: 'Daxil ol', sentThis: 'Kod bu Telegram hesabına göndərildi.', sentLinked: 'Kod əlaqəli Telegram hesabına göndərildi.',
+    partner: '🤝 Tərəfdaş ol', partnerT: 'Tərəfdaş olmaq üçün müraciət', company: 'Şirkət *', voen: 'VÖEN', field: 'Fəaliyyət sahəsi', fieldPh: 'Elektrik quraşdırma, təhlükəsizlik sistemləri, İT…', comment: 'Şərh', send: 'Göndər', sent: 'Müraciət göndərildi! Menecerimiz sizinlə əlaqə saxlayacaq.',
+    disc: 'sizin endiriminiz', history: '📁 Təkliflər tarixçəsi', logout: 'Çıxış', none: 'Hələ təklif yoxdur. Smeta yüklədikdə burada saxlanılacaq.', again: '🔁 Təkrarla', toOrder: '🛒 Sifarişə çevir', ordered: 'Sifariş göndərildi', yourPrice: 'Sizin qiymət',
+    errors: { not_partner: 'Bu nömrə tərəfdaşlar siyahısında yoxdur. «Tərəfdaş ol» müraciəti göndərin.', open_in_tg: 'İlk giriş üçün mağazanı Telegram-da açın.', start_bot: 'Botu açıb «Start» düyməsini basın, sonra yenidən cəhd edin.', bad_code: 'Kod səhvdir.', expired: 'Kodun vaxtı bitib, yenisini alın.', too_many: 'Çox cəhd. Bir saatdan sonra yenidən cəhd edin.', bad_phone: 'Nömrəni yoxlayın.' } },
+  ru: { login: 'Кабинет партнёра', loginHint: 'Персональные цены и история предложений. Введите телефон, код придёт в Telegram-бот.', getCode: 'Получить код', code: 'Код из бота', enter: 'Войти', sentThis: 'Код отправлен в этот Telegram.', sentLinked: 'Код отправлен в привязанный Telegram.',
+    partner: '🤝 Стать партнёром', partnerT: 'Заявка «Стать партнёром»', company: 'Компания *', voen: 'VÖEN', field: 'Сфера деятельности', fieldPh: 'Электромонтаж, системы безопасности, IT…', comment: 'Комментарий', send: 'Отправить', sent: 'Заявка отправлена! Наш менеджер свяжется с вами.',
+    disc: 'ваша скидка', history: '📁 История предложений', logout: 'Выйти', none: 'Предложений пока нет. Они сохраняются здесь, когда вы скачиваете смету.', again: '🔁 Повторить', toOrder: '🛒 Превратить в заказ', ordered: 'Заказ отправлен', yourPrice: 'Ваша цена',
+    errors: { not_partner: 'Этого номера нет в списке партнёров. Отправьте заявку «Стать партнёром».', open_in_tg: 'Для первого входа откройте магазин в Telegram.', start_bot: 'Откройте бота и нажмите «Start», затем повторите.', bad_code: 'Неверный код.', expired: 'Код устарел, получите новый.', too_many: 'Слишком много попыток. Повторите через час.', bad_phone: 'Проверьте номер.' } },
+  en: { login: 'Partner account', loginHint: 'Personal prices and offer history. Enter your phone, the code will come to the Telegram bot.', getCode: 'Get code', code: 'Code from the bot', enter: 'Sign in', sentThis: 'The code was sent to this Telegram.', sentLinked: 'The code was sent to your linked Telegram.',
+    partner: '🤝 Become a partner', partnerT: 'Partnership request', company: 'Company *', voen: 'Tax ID (VÖEN)', field: 'Field of work', fieldPh: 'Electrical installation, security systems, IT…', comment: 'Comment', send: 'Send', sent: 'Request sent! Our manager will contact you.',
+    disc: 'your discount', history: '📁 Offer history', logout: 'Sign out', none: 'No offers yet. They are saved here when you download an estimate.', again: '🔁 Repeat', toOrder: '🛒 Turn into order', ordered: 'Order sent', yourPrice: 'Your price',
+    errors: { not_partner: 'This number is not in the partner list. Send a «Become a partner» request.', open_in_tg: 'Open the shop in Telegram for the first sign-in.', start_bot: 'Open the bot and press «Start», then try again.', bad_code: 'Wrong code.', expired: 'The code expired, get a new one.', too_many: 'Too many attempts. Try again in an hour.', bad_phone: 'Check the number.' } },
+})[lang] || {};
+let CORP = JSON.parse(localStorage.getItem('corp') || 'null'), CAUTH = { step: 'phone', phone: '' };
+const corpErr = e => (CT().errors || {})[e.message] || e.message;
+function applyCorp() {
+  const me = CORP && CORP.me, br = {};
+  if (me) for (const [k, v] of Object.entries(me.brands || {})) br[norm(k)] = +v;
+  for (const p of ALL) {
+    if (p.pub === undefined) p.pub = p.final;
+    const pct = me ? (br[norm(p.brand)] ?? +me.disc ?? 0) : 0;
+    p.corp = pct > 0 ? pct : 0;
+    p.final = p.corp ? Math.min(p.pub, Math.round(p.price * (1 - p.corp / 100))) : p.pub;
+  }
+}
+function corpSet(c) { CORP = c; if (c) localStorage.setItem('corp', JSON.stringify(c)); else localStorage.removeItem('corp'); applyCorp(); }
+async function corpRefresh() {
+  if (!CORP || !CONFIG.api) return;
+  try { const d = await api('/api/corp', { action: 'me', token: CORP.token }); corpSet({ ...CORP, me: d.me }); render(); }
+  catch (e) { if (e.message === 'auth') { corpSet(null); render(); } }
+}
+function corpBrands(me) { return Object.entries(me.brands || {}).map(([b, v]) => `${esc(b)} ${v}%`).join(' · '); }
+function corpAuthHtml() {
+  if (!CONFIG.api) return '';
+  const L = CT();
+  if (CORP && CORP.me) { const me = CORP.me;
+    return `<div class="box" style="border:1px solid #c7d2fe;background:#eef2ff"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:26px">🏢</span>
+      <div class="grow"><b>${esc(me.name)}</b><div class="small muted">${L.disc}: <b>${+me.disc || 0}%</b>${corpBrands(me) ? ' · ' + corpBrands(me) : ''}</div></div></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="sec grow" onclick="go('offers')">${L.history}</button><button class="ghost" onclick="corpLogout()">${L.logout}</button></div></div>`; }
+  return `<div class="box"><b>🔐 ${L.login}</b><div class="small muted" style="margin:4px 0 8px">${L.loginHint}</div>
+    ${CAUTH.step === 'code' ? `<div class="small" style="color:var(--ok);margin-bottom:6px">${CAUTH.msg || ''}</div>
+      <div style="display:flex;gap:8px"><input id="ca_code" inputmode="numeric" maxlength="6" placeholder="${L.code}" style="flex:1"><button class="pri" onclick="corpVerify()">${L.enter}</button></div>
+      <button class="ghost small" style="margin-top:6px" onclick="CAUTH.step='phone';render()">← ${esc(CAUTH.phone)}</button>`
+    : `<div style="display:flex;gap:8px"><input id="ca_phone" type="tel" value="${esc(CAUTH.phone || form.phone || '+994 ')}" style="flex:1"><button class="pri" onclick="corpCode()">${L.getCode}</button></div>`}
+    <button class="sec" style="width:100%;margin-top:10px" onclick="partnerForm()">${L.partner}</button></div>`;
+}
+async function corpCode() {
+  const phone = $('#ca_phone').value.trim(), L = CT();
+  try { const d = await api('/api/corp', { action: 'code', phone, initData: TG ? TG.initData : '' }); CAUTH = { step: 'code', phone, msg: d.via === 'this' ? L.sentThis : L.sentLinked }; render(); setTimeout(() => { const c = $('#ca_code'); if (c) c.focus(); }, 50); }
+  catch (e) { toast(corpErr(e)); }
+}
+async function corpVerify() {
+  try { const d = await api('/api/corp', { action: 'verify', phone: CAUTH.phone, code: $('#ca_code').value.trim() }); corpSet({ token: d.token, me: d.me }); CAUTH = { step: 'phone', phone: '' }; haptic(); toast('✅ ' + d.me.name); render(); }
+  catch (e) { toast(corpErr(e)); }
+}
+function corpLogout() { if (CORP) api('/api/corp', { action: 'logout', token: CORP.token }).catch(() => {}); corpSet(null); render(); }
+function partnerForm() {
+  const L = CT(), f = form;
+  const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  bg.innerHTML = `<div class="sheet"><h2>${L.partnerT}</h2>
+    <label>${L.company}</label><input id="pf_co" value="${esc(f.company || '')}"><label>${L.voen}</label><input id="pf_voen" inputmode="numeric">
+    <label>${t('person')} *</label><input id="pf_n" value="${esc(f.name || '')}"><label>${t('phone')} *</label><input id="pf_p" type="tel" value="${esc(f.phone || '+994 ')}">
+    <label>${L.field}</label><input id="pf_f" placeholder="${L.fieldPh}"><label>${L.comment}</label><textarea id="pf_c" rows="2"></textarea>
+    <button class="pri" style="width:100%;margin-top:12px" onclick="partnerSend()">${L.send}</button>
+    <button class="ghost" style="width:100%;margin-top:8px" onclick="this.closest('.sheet-bg').remove()">${t('back')}</button></div>`;
+  document.body.append(bg);
+}
+async function partnerSend() {
+  const L = CT(), v = id => $('#' + id).value.trim(), b = { kind: 'partner', co: v('pf_co'), voen: v('pf_voen'), c: v('pf_n'), p: v('pf_p'), a: v('pf_f'), comment: v('pf_c'), lang, initData: TG ? TG.initData : '' };
+  if (!b.co || !b.c || (b.p.match(/\d/g) || []).length < 7) return toast(t('fill'));
+  Object.assign(form, { company: b.co, name: b.c, phone: b.p }); localStorage.setItem('form', JSON.stringify(form));
+  if (CONFIG.api) { try { await api('/api/order', b); document.querySelectorAll('.sheet-bg').forEach(x => x.remove()); toast('✅ ' + L.sent); return; } catch (e) { console.error(e); } }
+  openLink(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(`🤝 ${L.partnerT}\n🏢 ${b.co}${b.voen ? ' · VÖEN ' + b.voen : ''}\n👤 ${b.c}\n📞 ${b.p}\n${b.a}\n${b.comment}`)}`);
+}
+function corpOffer() {
+  const inv = cartOffer(); if (!inv) return toast(t('corpEmpty'));
+  if (CORP && CONFIG.api) api('/api/corp', { action: 'save_offer', token: CORP.token, offer: { ...inv, mk: String(form.markup || '') } }).catch(e => console.error(e));
+  offerXlsx(inv);
+}
+async function offersView() {
+  const L = CT(); bar('');
+  if (!CORP) return go('corp', {}, false);
+  $('#app').innerHTML = `<h2>${L.history}</h2><div class="empty">⏳</div>`;
+  let list = [];
+  try { list = (await api('/api/corp', { action: 'offers', token: CORP.token })).offers || []; } catch (e) { $('#app').innerHTML = `<div class="box err">${esc(corpErr(e))}</div>`; return; }
+  OFFERS = list;
+  const dt = ms => { const x = new Date(ms), z = n => String(n).padStart(2, '0'); return `${z(x.getDate())}.${z(x.getMonth() + 1)}.${x.getFullYear()} ${z(x.getHours())}:${z(x.getMinutes())}`; };
+  $('#app').innerHTML = `<h2>${L.history}</h2>${list.map((o, k) => `<div class="box">
+      <div style="display:flex;justify-content:space-between;gap:8px"><b>№ ${esc(o.n)}</b><span class="small muted">${dt(o.d)}</span></div>
+      <div class="small">${o.co ? '🏢 ' + esc(o.co) + ' · ' : ''}${o.c ? '👤 ' + esc(o.c) : ''}${o.a ? ' · ' + esc(o.a) : ''}</div>
+      <div class="small muted">${o.i.length} ${t('items')}${o.mk && o.mk !== '0' ? ' · +' + esc(String(o.mk).replace('%', '')) + '%' : ''}</div>
+      <div style="margin:4px 0"><b class="price">${money(o.total)}</b></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px"><button onclick="offerXlsx(OFFERS[${k}])">📊 Excel</button><button onclick="offerAgain(${k})">${L.again}</button><button class="pri" onclick="offerOrder(${k})">${L.toOrder}</button></div></div>`).join('') || `<div class="empty">${L.none}</div>`}
+    <button class="ghost" style="width:100%" onclick="go('corp')">← ${t('corp')}</button>`;
+}
+let OFFERS = [];
+function offerAgain(k) {
+  const o = OFFERS[k]; cart = {};
+  for (const [sku, q] of o.i) { const p = BYSKU(sku); if (p) cart[p.id] = q; }
+  Object.assign(form, { company: o.co || form.company, name: o.c || form.name, project: o.a || '', markup: o.mk || '0' }); localStorage.setItem('form', JSON.stringify(form));
+  saveCart(); go('corp');
+}
+async function offerOrder(k) {
+  const o = OFFERS[k], L = CT();
+  const i = o.i.map(([sku, q]) => { const p = BYSKU(sku); return p ? { sku, name: nm(p), q, price: p.final } : null; }).filter(Boolean);
+  try { const d = await api('/api/corp', { action: 'to_order', token: CORP.token, initData: TG ? TG.initData : '', n: o.n, i, c: form.name || '', p: form.phone || '', a: o.a, comment: o.co ? '→ ' + o.co : '', lang }); toast('✅ ' + L.ordered + ' № ' + d.n); haptic(); }
+  catch (e) { toast(corpErr(e)); }
+}
+// ---- статистика для мини-отчёта (копится и отправляется одним пакетом при уходе со страницы)
+let EV = { v: {}, c: {}, q: {} }, EVN = 0;
+function ev(t, k) { if (!CONFIG.api || !k || (typeof isAdmin === 'function' && isAdmin())) return; EV[t][k] = (EV[t][k] || 0) + 1; EVN++; }
+function evFlush() {
+  if (!EVN || !CONFIG.api) return;
+  try { navigator.sendBeacon(CONFIG.api.replace(/\/$/, '') + '/api/ev', JSON.stringify(EV)); } catch (e) {}
+  EV = { v: {}, c: {}, q: {} }; EVN = 0;
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') evFlush(); });
+window.addEventListener('pagehide', evFlush);
 // ---- готовые комплекты
 const KITS = [
   { id: 'cctv4', img: 'BL-852O38S-S5-C', icon: '📹', az: 'Videomüşahidə dəsti: 4 kamera', ru: 'Видеонаблюдение: 4 камеры', en: 'CCTV kit: 4 cameras',
@@ -481,12 +605,12 @@ function openKit(id) {
 }
 function addKit(id) {
   const d = kitData(KITS.find(x => x.id === id));
-  for (const r of d.rows) cart[r.p.id] = (cart[r.p.id] || 0) + r.q;
+  for (const r of d.rows) { cart[r.p.id] = (cart[r.p.id] || 0) + r.q; ev('c', r.p.sku); }
   saveCart(); haptic(); document.querySelectorAll('.sheet-bg').forEach(x => x.remove());
   toast('✅ ' + KT().added); renderBadge(); if (route.name === 'cart') cartView(); else cartBar();
 }
 function openP(id) {
-  const p = P(id), c = catOf(p), s = subOf(p);
+  const p = P(id), c = catOf(p), s = subOf(p); ev('v', p.sku);
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
   bg.onclick = e => { if (e.target === bg) bg.remove(); };
   bg.innerHTML = `<div class="sheet">${photoBox(p, true)}
@@ -587,7 +711,7 @@ function cat() {
   cartBar();
 }
 function searchView() {
-  const q = String(route.q || '').trim().toLowerCase();
+  const q = String(route.q || '').trim().toLowerCase(); if (q && route.q !== searchView.last) { searchView.last = route.q; ev('q', q); }
   fltCtx();
   const base = q ? D.products.filter(p => [p.ru, p.az, p.en, p.sku, p.brand].some(x => String(x || '').toLowerCase().includes(q))) : [], list = applyFlt(base);
   $('#app').innerHTML = `<div class="search"><input id="q" value="${esc(route.q || '')}" placeholder="${t('search')}" onkeydown="if(event.key==='Enter')go('search',{q:this.value},false)"><button onclick="go('search',{q:$('#q').value},false)">🔎</button></div>
@@ -619,7 +743,7 @@ function cartView() {
 }
 function corpView() {
   const f = form, ids = Object.keys(cart).filter(P);
-  $('#app').innerHTML = `<h2>💼 ${t('corp')}</h2><div class="box small">${t('corpHint')}</div>
+  $('#app').innerHTML = `<h2>💼 ${t('corp')}</h2>${corpAuthHtml()}<div class="box small">${t('corpHint')}</div>
     ${ids.length ? `<div class="box">${ids.map(id => { const p = P(id);
       return `<div class="line" id="pc${p.id}"><div class="th"><div style="${p.img ? `background-image:url('${p.img}')` : ''}"></div></div>
       <div class="grow"><div class="small" style="font-weight:600">${esc(nm(p))}</div><div class="small muted">${esc(p.sku)} · <span class="mkp" data-c="${p.final}" data-q="${cart[id]}">${mkLine(p.final, cart[id])}</span></div></div>
@@ -632,7 +756,7 @@ function corpView() {
       <label>${t('project')}</label><input id="f_project" value="${esc(f.project || '')}">
       <label>${t('markup')}</label><input id="f_markup" inputmode="decimal" value="${esc(f.markup || '0')}">
     </div>
-    <button class="pri" style="width:100%;background:#1d6f42" onclick="offerXlsx(cartOffer())">📊 ${t('corpBtn')}</button>
+    <button class="pri" style="width:100%;background:#1d6f42" onclick="corpOffer()">📊 ${t('corpBtn')}</button>
     ${TG ? `<button class="ghost" style="width:100%;margin-top:8px" onclick="openLink(location.origin+location.pathname+'#corp')">🌐 ${(INV_T[lang] || INV_T.ru).browser}</button>` : ''}`
     : `<div class="empty">🛒<br>${t('corpEmpty')}<br><br><button class="pri" onclick="go('home')">${t('catalog')}</button></div>`}`;
   document.querySelectorAll('.box input').forEach(el => el.oninput = () => { for (const k of ['name', 'phone', 'company', 'project', 'markup']) { const e = $('#f_' + k); if (e) form[k] = e.value; } localStorage.setItem('form', JSON.stringify(form)); mkRefresh(); });
@@ -736,7 +860,7 @@ async function api(path, body) {
 async function sendOrderApi() {
   const f = form, b = $('#bar button'); if (b) { b.disabled = true; b.textContent = '⏳ ' + t('send') + '…'; }
   const inv = cartInvoice();
-  const body = { initData: TG ? TG.initData : '', n: ORDER_NO, lang, c: f.name, p: f.phone, co: f.company || '', a: f.address || '', comment: f.comment || '',
+  const body = { initData: TG ? TG.initData : '', token: CORP ? CORP.token : '', n: ORDER_NO, lang, c: f.name, p: f.phone, co: f.company || '', a: f.address || '', comment: f.comment || '',
     delivery: f.delivery || 'delivery', test: isTester(), inv: invLink(inv),
     i: Object.entries(cart).filter(([id]) => P(id)).map(([id, q]) => { const p = P(id); return { sku: p.sku, name: nm(p), q, price: p.final }; }) };
   try {
@@ -972,17 +1096,17 @@ async function admOrders() {
       `<button class="chip ${f === k ? 'on' : ''}" onclick="A.ofilter='${k}';admOrders()">${n} · ${cnt(k)}</button>`).join('')}
       <button class="chip" onclick="admOrders()">🔄</button></div>
     ${list.map((o, k) => `<div class="box" style="border-left:4px solid ${o.status === 'new' ? '#f59e0b' : o.status === 'work' ? '#0b1fd6' : o.status === 'done' ? '#16a34a' : '#9ca3af'}">
-      <div style="display:flex;justify-content:space-between;gap:8px"><b>№ ${esc(o.n)}${o.test ? ' 🧪' : ''}</b><span class="small" style="background:${OSTC[o.status]};border-radius:6px;padding:2px 6px">${OST[o.status] || o.status}</span></div>
+      <div style="display:flex;justify-content:space-between;gap:8px"><b>${({ partner: '🤝 Заявка партнёра ', request: '📩 Запрос цены ', offer: '📊 Из предложения ' })[o.kind] || ''}№ ${esc(o.n)}${o.test ? ' 🧪' : ''}</b><span class="small" style="background:${OSTC[o.status]};border-radius:6px;padding:2px 6px">${OST[o.status] || o.status}</span></div>
       <div class="small muted">${dt(o.created)} · ${o.delivery === 'pickup' ? '🏬 самовывоз' : '🚚 доставка'}${o.a ? ': ' + esc(o.a) : ''}</div>
-      <div class="small" style="margin-top:4px">👤 <b>${esc(o.c)}</b> · <a href="tel:${esc(o.p)}">${esc(o.p)}</a>${o.co ? ' · 🏢 ' + esc(o.co) : ''}${o.tg && o.tg.username ? ' · @' + esc(o.tg.username) : ''}</div>
+      <div class="small" style="margin-top:4px">👤 <b>${esc(o.c)}</b> · <a href="tel:${esc(o.p)}">${esc(o.p)}</a>${o.co ? ' · 🏢 ' + esc(o.co) : ''}${o.voen ? ' · VÖEN ' + esc(o.voen) : ''}${o.tg && o.tg.username ? ' · @' + esc(o.tg.username) : ''}</div>
       <div class="small" style="margin-top:6px">${o.i.map(x => `${x.q} × ${esc(x.name)} <span class="muted">[${esc(x.sku)}]</span>`).join('<br>')}</div>
       ${o.comment ? `<div class="small" style="margin-top:4px">💬 ${esc(o.comment)}</div>` : ''}
       <div style="margin-top:6px"><b class="price">${money(o.total)}</b>${o.stockOff ? ' <span class="small" style="color:var(--ok)">· остаток списан</span>' : o.status === 'done' ? ' <span class="small" style="color:#b45309">· остаток не списан</span>' : ''}</div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
         ${o.status !== 'work' && o.status !== 'done' ? `<button class="sec" onclick="ordStatus('${esc(o.n)}','work')">🛠 В работу</button>` : ''}
         ${o.status !== 'done' ? `<button class="pri" style="background:#16a34a" onclick="ordDone('${esc(o.n)}')">✅ Выдан + списать остаток</button>` : (!o.stockOff ? `<button class="pri" style="background:#16a34a" onclick="ordDone('${esc(o.n)}')">📉 Списать остаток</button>` : '')}
-        <button onclick="ordInvoice('${esc(o.n)}')">🧾 Накладная</button>
-        <button onclick="ordOffer('${esc(o.n)}')">📊 Excel</button>
+        ${o.kind === 'partner' ? `<button class="pri" onclick="ordToCo('${esc(o.n)}')">🤝 Создать партнёра</button>` : `<button onclick="ordInvoice('${esc(o.n)}')">🧾 Накладная</button>`}
+        ${o.kind === 'partner' ? '' : `<button onclick="ordOffer('${esc(o.n)}')">📊 Excel</button>`}
         ${String(o.p).replace(/\D/g, '').length >= 9 ? `<button onclick="openLink('https://wa.me/${String(o.p).replace(/\D/g, '')}')">💬 WhatsApp</button>` : ''}
         ${o.status !== 'cancelled' && o.status !== 'done' ? `<button class="ghost" onclick="ordStatus('${esc(o.n)}','cancelled')">❌ Отменить</button>` : ''}
         ${o.status === 'cancelled' ? `<button class="ghost" onclick="ordStatus('${esc(o.n)}','new')">↩️ Вернуть</button>` : ''}
@@ -1120,15 +1244,75 @@ function imgToB64(file, maxSide, png) {
 }
 const safeName = s => String(s).replace(/[^A-Za-z0-9_-]+/g, '_');
 
+// ---- админка: партнёры и мини-отчёт
+const admApi = (action, extra = {}) => api('/api/admin', { initData: TG ? TG.initData : '', action, ...extra });
+const NOAPI = '<div class="box small">Сначала нужно подключить сервер заказов (Cloudflare Worker).</div>';
+async function admCompanies() {
+  const box = $('#adm'); if (!CONFIG.api) { box.innerHTML = NOAPI; return; }
+  box.innerHTML = '<div class="empty">Загружаю…</div>';
+  try { A.cos = (await admApi('companies')).companies || []; } catch (e) { box.innerHTML = `<div class="box err">Ошибка: ${esc(e.message)}. Откройте админку внутри Telegram.</div>`; return; }
+  const c = A.coDraft || null, brands = [...new Set(ALL.map(p => p.brand).filter(Boolean))].sort();
+  const form_ = x => `<div class="box"><b>${x.id ? '✏️ ' + esc(x.name) : '➕ Новый партнёр'}</b>
+    <label>Название компании *</label><input id="co_name" value="${esc(x.name || '')}">
+    <label>Телефоны для входа * (через запятую)</label><input id="co_ph" value="${esc((x.phones || []).map(p => /^\d{9}$/.test(p) ? '+994' + p : p).join(', ') || x.phonesRaw || '')}">
+    <label>VÖEN</label><input id="co_voen" value="${esc(x.voen || '')}">
+    <label>Контактное лицо</label><input id="co_man" value="${esc(x.manager || '')}">
+    <label>Общая скидка, %</label><input id="co_disc" inputmode="decimal" value="${esc(x.disc || '')}">
+    <label>Скидки по брендам (Бренд=%, через точку с запятой)</label><input id="co_br" list="co_bl" placeholder="Schneider Electric=15; ABB=12" value="${esc(Object.entries(x.brands || {}).map(([b, v]) => b + '=' + v).join('; '))}">
+    <datalist id="co_bl">${brands.map(b => `<option value="${esc(b)}=">`).join('')}</datalist>
+    <label>Заметка</label><input id="co_note" value="${esc(x.note || '')}">
+    <div class="small muted" style="margin-top:6px">Скидка считается от базовой цены. Если на товар уже есть акция и она выгоднее, партнёр видит акционную цену.</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="pri grow" onclick="coSave('${esc(x.id || '')}')">💾 Сохранить</button><button class="ghost" onclick="A.coDraft=null;admCompanies()">Отмена</button></div></div>`;
+  box.innerHTML = `${c ? form_(c) : `<button class="pri" style="width:100%;margin-bottom:10px" onclick="A.coDraft={};admCompanies()">➕ Добавить партнёра</button>`}
+    <div class="small muted" style="margin-bottom:6px">Партнёр входит в 💼 по своему телефону, код приходит ему в Telegram-бот. Заявки «Стать партнёром» приходят во вкладку 📦 Заказы.</div>
+    ${A.cos.map((x, k) => `<div class="box"><div style="display:flex;justify-content:space-between;gap:8px"><b>🏢 ${esc(x.name)}</b><span class="small">${x.tg && x.tg.length ? '✅ входил' : '— ещё не входил'}</span></div>
+      <div class="small muted">${x.phones.map(p => '+994' + p).join(', ')}${x.voen ? ' · VÖEN ' + esc(x.voen) : ''}${x.manager ? ' · ' + esc(x.manager) : ''}</div>
+      <div class="small">Скидка: <b>${x.disc || 0}%</b>${Object.keys(x.brands || {}).length ? ' · ' + Object.entries(x.brands).map(([b, v]) => esc(b) + ' ' + v + '%').join(' · ') : ''}</div>
+      ${x.note ? `<div class="small muted">${esc(x.note)}</div>` : ''}
+      <div style="display:flex;gap:6px;margin-top:8px"><button onclick="A.coDraft=A.cos[${k}];admCompanies();scrollTo(0,0)">✏️ Изменить</button><button class="ghost" onclick="coDel('${esc(x.id)}')">🗑 Удалить</button></div></div>`).join('') || '<div class="empty">Партнёров пока нет</div>'}`;
+}
+async function coSave(id) {
+  const v = k => $('#co_' + k).value.trim(), brands = {};
+  for (const part of v('br').split(/[;\n]/)) { const m = part.match(/^(.+?)\s*=\s*([\d.,]+)/); if (m) brands[m[1].trim()] = parseFloat(m[2].replace(',', '.')); }
+  const company = { id: id || undefined, name: v('name'), phones: v('ph'), voen: v('voen'), manager: v('man'), disc: parseFloat(v('disc').replace(',', '.')) || 0, brands, note: v('note') };
+  if (!company.name || !company.phones) return toast('Укажите название и телефон');
+  try { await admApi('company_save', { company }); toast('✅ Сохранено'); A.coDraft = null; admCompanies(); }
+  catch (e) { toast(e.message === 'phone_taken' ? 'Этот телефон уже есть у другого партнёра' : 'Ошибка: ' + e.message); }
+}
+async function coDel(id) {
+  const ok = await new Promise(r => TG && TG.showConfirm ? TG.showConfirm('Удалить партнёра? Он потеряет доступ к своим ценам.', r) : r(confirm('Удалить партнёра?')));
+  if (!ok) return;
+  try { await admApi('company_delete', { id }); toast('Удалено'); admCompanies(); } catch (e) { toast('Ошибка: ' + e.message); }
+}
+function ordToCo(n) { const o = ordGet(n); if (!o) return; A.coDraft = { name: o.co, phonesRaw: o.p, voen: o.voen, manager: o.c, note: o.a }; A.tab = 'companies'; adminView(); }
+async function admReport() {
+  const box = $('#adm'), days = A.rdays || 30;
+  const low = ALL.filter(p => p.active !== false && p.stock > 0 && p.stock <= 2).sort((a, b) => a.stock - b.stock);
+  const out = ALL.filter(p => p.active !== false && !(p.stock > 0)).length;
+  const name = sku => { const p = ALL.find(x => x.sku === sku); return p ? esc(nm(p)) + ` <span class="muted">[${esc(sku)}]</span>${p.stock > 0 ? '' : ' <span style="color:#b45309">· нет в наличии</span>'}` : esc(sku); };
+  const tbl = (rows, f) => rows.length ? `<table class="rt">${rows.map(([k, v], i) => `<tr><td class="muted">${i + 1}</td><td>${f(k)}</td><td><b>${v}</b></td></tr>`).join('')}</table>` : '<div class="small muted">Пока нет данных</div>';
+  let st = null, err = '';
+  if (CONFIG.api) { box.innerHTML = '<div class="empty">Загружаю…</div>'; try { st = await admApi('stats', { days }); } catch (e) { err = e.message; } }
+  box.innerHTML = `<div class="chips" style="margin-bottom:8px">${[7, 30, 90].map(d => `<button class="chip ${days === d ? 'on' : ''}" onclick="A.rdays=${d};admReport()">${d} дней</button>`).join('')}</div>
+    ${!CONFIG.api ? NOAPI : err ? `<div class="box err">Статистика: ${esc(err)}</div>` : `
+    <div class="box"><b>👀 Посещений: ${st.sessions}</b><div class="small muted">${st.days.slice(0, 7).map(([d, n]) => d.slice(5) + ': ' + n).join(' · ') || '—'}</div></div>
+    <div class="box"><b>🔥 Чаще всего смотрят</b>${tbl(st.views.slice(0, 15), name)}</div>
+    <div class="box"><b>🛒 Чаще всего кладут в корзину</b>${tbl(st.carts.slice(0, 15), name)}</div>
+    <div class="box"><b>🔎 Что ищут</b>${tbl(st.searches.slice(0, 15), q => esc(q) + (D.products.some(p => [p.ru, p.az, p.en, p.sku, p.brand].some(x => String(x || '').toLowerCase().includes(q))) ? '' : ' <span style="color:#b91c1c">· ничего не нашлось</span>'))}</div>`}
+    <div class="box"><b>⚠️ Заканчиваются (остаток 1–2 шт.): ${low.length}</b><div class="small muted">Нет в наличии: ${out}</div>
+      ${low.length ? `<table class="rt">${low.slice(0, 60).map(p => `<tr><td>${esc(nm(p))} <span class="muted">[${esc(p.sku)}]</span></td><td><b>${p.stock}</b></td></tr>`).join('')}</table>` : ''}</div>`;
+}
 async function adminView() {
   bar('');
   if (!isAdmin()) { $('#app').innerHTML = '<div class="empty">⛔</div>'; return; }
   if (!localStorage.getItem(TOKEN_KEY)) return tokenView();
-  const tabs = [['orders', '📦 Заказы'], ['products', '🏷 Товары'], ['add', '➕ Добавить'], ['disc', '🔥 Скидки'], ['excel', '📥 Excel'], ['brands', '🏢 Бренды'], ['testers', '🧪 Тестеры'], ['settings', '⚙️ Настройки'], ['inv', '🧾 Накладная']];
+  const tabs = [['orders', '📦 Заказы'], ['companies', '🤝 Партнёры'], ['report', '📊 Отчёт'], ['products', '🏷 Товары'], ['add', '➕ Добавить'], ['disc', '🔥 Скидки'], ['excel', '📥 Excel'], ['brands', '🏢 Бренды'], ['testers', '🧪 Тестеры'], ['settings', '⚙️ Настройки'], ['inv', '🧾 Накладная']];
   $('#app').innerHTML = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${A.tab === k ? 'on' : ''}" onclick="A.tab='${k}';adminView()">${n}</button>`).join('')}</div><div id="adm"><div class="empty">Загружаю данные из GitHub…</div></div>`;
   try {
     if (A.tab === 'inv') return admInvoice();
     if (A.tab === 'orders') return admOrders();
+    if (A.tab === 'companies') return admCompanies();
+    if (A.tab === 'report') { if (!SHA) await adminReload(); return admReport(); }
     if (!SHA) await adminReload();
     ({ products: admProducts, add: admAdd, disc: admDisc, excel: admExcel, brands: admBrands, testers: admTesters, settings: admSettings })[A.tab]();
   } catch (e) { $('#adm').innerHTML = `<div class="box err">Ошибка: ${esc(e.message)}</div><button onclick="localStorage.removeItem('${TOKEN_KEY}');SHA=null;adminView()">Ввести токен заново</button>`; }
@@ -1325,6 +1509,7 @@ function xlsxLib() {
   try { await xlsxLib(); await load(); } catch (e) { console.error(e); $('#app').innerHTML = '<div class="empty">⚠️ ' + t('err') + '</div>'; return; }
   if (isAdmin()) $('#adminBtn').style.display = '';
   if (isTester()) { D.products = ALL; }
+  corpRefresh();
   if (await dlFromHash()) return;
   if (!openInvoiceFromHash()) { if (location.hash === '#corp') route = { name: 'corp' }; if (location.hash === '#price') route = { name: 'price' }; render(); }
   window.addEventListener('hashchange', openInvoiceFromHash);
