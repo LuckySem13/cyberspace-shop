@@ -58,6 +58,7 @@ h3{font-size:16px;margin:14px 2px 8px}
 .flt{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}.flt select,.flt .pr2 input{border:1px solid var(--line,#e3e5ee);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}
 .flt select{max-width:180px}.flt .chk{display:flex;align-items:center;gap:6px;border:1px solid #e3e5ee;border-radius:10px;padding:6px 10px;font-size:13px;background:#fff;cursor:pointer}.flt .chk.on{border-color:#16a34a;background:#e8f6ee}
 .flt .pr2{display:flex;align-items:center;gap:4px}.flt .pr2 input{width:92px}
+.kits .kc{flex:0 0 165px}.kits .rn{height:auto;min-height:30px;font-size:12px}.kr{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#eee);cursor:pointer}.kr:last-child{border:0}.ki{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;overflow:hidden}.ki img{max-width:100%;max-height:100%;object-fit:contain}
 .flt .chk input{width:18px;height:18px;margin:0;padding:0;flex:none;accent-color:#16a34a}.flt .chk{white-space:nowrap}.flt select{flex:1 1 140px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -428,6 +429,62 @@ async function askSend(id) {
   openLink(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`);
   document.querySelectorAll('.sheet-bg').forEach(x => x.remove());
 }
+// ---- готовые комплекты
+const KITS = [
+  { id: 'cctv4', img: 'BL-852O38S-S5-C', icon: '📹', az: 'Videomüşahidə dəsti: 4 kamera', ru: 'Видеонаблюдение: 4 камеры', en: 'CCTV kit: 4 cameras',
+    d_az: '2 Mp Full Color IP kameralar, PoE qeydiyyatçı, kabel və konnektorlar', d_ru: 'IP-камеры 2 Мп Full Color, регистратор с PoE, кабель и коннекторы', d_en: '2 MP Full Color IP cameras, PoE NVR, cable and connectors',
+    items: [['DS-7608NI-K2-8P', 1], ['BL-852O38S-S5-C', 4], ['CS-1472', 100], ['CS-1486', 10]] },
+  { id: 'cctv8', img: 'BL-855P38S-S7-C', icon: '📹', az: 'Videomüşahidə dəsti: 8 kamera', ru: 'Видеонаблюдение: 8 камер', en: 'CCTV kit: 8 cameras',
+    d_az: '5 Mp Full Color IP kameralar, 8 PoE portlu qeydiyyatçı, kabel və konnektorlar', d_ru: 'IP-камеры 5 Мп Full Color, регистратор на 8 PoE-портов, кабель и коннекторы', d_en: '5 MP Full Color IP cameras, 8-port PoE NVR, cable and connectors',
+    items: [['DS-7608NI-K2-8P', 1], ['BL-855P38S-S7-C', 8], ['CS-1472', 200], ['CS-1486', 20]] },
+  { id: 'flat', icon: '⚡', az: 'Mənzil üçün elektrik lövhəsi', ru: 'Электрощиток для квартиры', en: 'Apartment electrical panel',
+    d_az: '24 modullu qutu, giriş avtomatı, difavtomat, xətt avtomatları', d_ru: 'Бокс на 24 модуля, вводной автомат, дифавтомат, автоматы на линии', d_en: '24-module box, main breaker, RCBO, line breakers',
+    items: [['CS-1066', 1], ['A9F74232', 1], ['A9D34620', 1], ['EZ9F43116', 6], ['A9K23125', 2], ['CS-1061', 2]] },
+  { id: 'door', img: 'AL-280(LED)', icon: '🚪', az: 'Bir qapı üçün giriş nəzarəti', ru: 'Контроль доступа на одну дверь', en: 'Access control for one door',
+    d_az: 'RFID kontroller, elektromaqnit kilid 280 kq, çıxış düyməsi, qida bloku', d_ru: 'RFID-контроллер, электромагнитный замок 280 кг, кнопка выхода, блок питания', d_en: 'RFID controller, 280 kg magnetic lock, exit button, power supply',
+    items: [['CS-1479', 1], ['AL-280(LED)', 1], ['EB3', 1], ['CS-1463', 1]] },
+  { id: 'intercom', img: 'VTO2211G-WP', icon: '🔔', az: 'Ev üçün videodomofon', ru: 'Видеодомофон для дома', en: 'Video intercom for a house',
+    d_az: 'Wi-Fi çağırış paneli, monitor və PoE kommutator', d_ru: 'Вызывная Wi-Fi панель, монитор и PoE-коммутатор', d_en: 'Wi-Fi door station, monitor and PoE switch',
+    items: [['VTO2211G-WP', 1], ['VTH2621G-P', 1], ['VTNS1060A', 1]] },
+];
+const KT = () => ({ az: { h: 'Hazır dəstlər', all: 'Bütün dəsti səbətə', added: 'Dəst səbətə əlavə edildi', items: 'Tərkibi', sum: 'Dəstin qiyməti', part: 'bəziləri sifarişlə' },
+  ru: { h: 'Готовые комплекты', all: 'Весь комплект в корзину', added: 'Комплект добавлен в корзину', items: 'Состав', sum: 'Цена комплекта', part: 'часть под заказ' },
+  en: { h: 'Ready-made kits', all: 'Add the whole kit to cart', added: 'Kit added to cart', items: 'Contents', sum: 'Kit price', part: 'some items on order' } })[lang] || {};
+const BYSKU = sku => D.products.find(p => p.sku === sku);
+function kitData(k) {
+  const rows = k.items.map(([sku, q]) => ({ p: BYSKU(sku), q })).filter(r => r.p);
+  if (rows.length !== k.items.length) return null;
+  return { rows, sum: rows.reduce((s, r) => s + r.p.final * r.q, 0), ok: rows.every(r => r.p.stock >= r.q),
+    img: (k.img && BYSKU(k.img)?.img) || (rows.find(r => r.p.img) || {}).p?.img };
+}
+function kitsHtml() {
+  const L = KT(), ks = KITS.map(k => [k, kitData(k)]).filter(x => x[1]);
+  if (!ks.length) return '';
+  return `<h2>🧰 ${L.h}</h2><div class="rel kits">${ks.map(([k, d]) => `<div class="rc kc" onclick="openKit('${k.id}')">
+    <div class="ri">${d.img ? `<img loading="lazy" src="${d.img}" alt="">` : `<span>${k.icon}</span>`}</div>
+    <div class="rn"><b>${k.icon} ${esc(k[lang] || k.ru)}</b></div><div class="price" style="font-size:14px">${money(d.sum)}</div>
+    <div class="small" style="color:${d.ok ? 'var(--ok)' : 'var(--mute)'}">${d.ok ? '● ' + t('inStock') : '○ ' + L.part}</div></div>`).join('')}</div>`;
+}
+function openKit(id) {
+  const k = KITS.find(x => x.id === id), d = kitData(k), L = KT();
+  const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  bg.innerHTML = `<div class="sheet"><h2>${k.icon} ${esc(k[lang] || k.ru)}</h2><div class="muted small">${esc(k['d_' + lang] || k.d_ru)}</div>
+    <h3 style="margin:14px 0 6px;font-size:15px">${L.items}</h3>
+    <div class="box" style="padding:6px 10px">${d.rows.map(r => `<div class="kr" onclick="this.closest('.sheet-bg').remove();openP(${r.p.id})">
+      <div class="ki">${r.p.img ? `<img loading="lazy" src="${r.p.img}" alt="">` : '📦'}</div>
+      <div class="grow small"><b>${esc(nm(r.p))}</b><div class="muted">${r.q} × ${money(r.p.final)}${r.p.stock >= r.q ? '' : ' · ' + t('onOrder')}</div></div>
+      <b class="small" style="white-space:nowrap">${money(r.p.final * r.q)}</b></div>`).join('')}</div>
+    <div class="box" style="display:flex;justify-content:space-between;align-items:center"><b>${L.sum}</b><span class="price">${money(d.sum)}</span></div>
+    <button class="pri" style="width:100%" onclick="addKit('${k.id}')">🛒 ${L.all}</button>
+    <button class="ghost" style="width:100%;margin-top:8px" onclick="this.closest('.sheet-bg').remove()">${t('back')}</button></div>`;
+  document.body.append(bg);
+}
+function addKit(id) {
+  const d = kitData(KITS.find(x => x.id === id));
+  for (const r of d.rows) cart[r.p.id] = (cart[r.p.id] || 0) + r.q;
+  saveCart(); haptic(); document.querySelectorAll('.sheet-bg').forEach(x => x.remove());
+  toast('✅ ' + KT().added); renderBadge(); if (route.name === 'cart') cartView(); else cartBar();
+}
 function openP(id) {
   const p = P(id), c = catOf(p), s = subOf(p);
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
@@ -478,6 +535,7 @@ function home() {
     <div class="box" style="display:flex;gap:12px;align-items:center;cursor:pointer;border:1px solid var(--line)" onclick="go('corp')"><span style="font-size:30px">💼</span><div class="grow"><b>${t('corp')}</b><div class="small muted">${t('corpBtn')} · ${t('markup')}</div></div><span>›</span></div>
     <div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">${t('catalog')}</h2><button class="sec" style="background:#b91c1c;color:#fff;border:0" onclick="priceList()">📄 ${PL_T().btn}</button></div>
     <div class="cats">${D.cats.map(c => `<div class="cat" style="${catBg(c)}" onclick="go('cat',{id:${c.id}})"><span class="ic">${c.icon}</span><div><b>${esc(nm(c))}</b><br><small>${cnt(c.id)} ${t('items')}</small></div></div>`).join('')}</div>
+    ${kitsHtml()}
     ${hot.length ? `<h2>🔥 ${t('hot')}</h2><div class="grid">${hot.map(card).join('')}</div>` : ''}
     ${contactsHtml()}
     <div class="foot">CYBERSPACE · cyberspace.az${UID ? ' · ID ' + UID : ''}</div>`;
