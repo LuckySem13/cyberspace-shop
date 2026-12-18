@@ -76,7 +76,8 @@ function orderKb(o, env) {
   const phone = String(o.p || '').replace(/\D/g, '');
   const rows = [Object.keys(STATUSES).filter(s => s !== o.status).map(s => ({ text: STATUSES[s], callback_data: `st:${o.n}:${s}` }))];
   const links = [];
-  if (o.inv) links.push({ text: '🧾 Накладная', url: o.inv });
+  if (o.inv) { const m = o.inv.match(/#inv=([A-Za-z0-9_-]+)/), base = String(env.SHOP_URL || o.inv.split('#')[0]).split('#')[0].split('?')[0];
+    links.push(m && base.length + m[1].length < 3500 ? { text: '🧾 Накладная', web_app: { url: base + '?inv=' + m[1] } } : { text: '🧾 Накладная', url: o.inv }); }
   if (phone.length >= 9) links.push({ text: '💬 WhatsApp клиенту', url: `https://wa.me/${phone}` });
   if (links.length) rows.push(links);
   return { inline_keyboard: rows };
@@ -139,6 +140,26 @@ async function createOrder(req, env) {
   const o = await makeOrder(env, b, u, co);
   if (u && o.kind === 'order') trySend(env, u.id, (o.lang === 'ru' ? `✅ Заказ № ${o.n} принят! Мы скоро свяжемся с вами.` : o.lang === 'en' ? `✅ Order ${o.n} received! We will contact you shortly.` : `✅ Sifariş № ${o.n} qəbul olundu! Tezliklə sizinlə əlaqə saxlayacağıq.`));
   return json(req, { ok: true, n: o.n });
+}
+
+// ---------- файлы в чат: Excel/PDF из магазина присылаются пользователю ботом (в Telegram скачивание из мини-приложения не работает)
+async function docApi(req, env) {
+  const b = await req.json(), u = await tgUser(b.initData, env);
+  if (!u) return json(req, { error: 'auth' }, 401);
+  if (!(await rateLimit(env, 'rld:' + u.id, 40))) return json(req, { error: 'too_many' }, 429);
+  const name = clean(b.name, 120).replace(/[\\/:*?"<>|]/g, '_') || 'file';
+  if (!/\.(xlsx|pdf)$/i.test(name)) return json(req, { error: 'bad_type' }, 400);
+  let bytes;
+  try { bytes = Uint8Array.from(atob(String(b.b64 || '')), c => c.charCodeAt(0)); } catch { return json(req, { error: 'bad_file' }, 400); }
+  if (!bytes.length || bytes.length > 9e6) return json(req, { error: 'bad_file' }, 400);
+  const fd = new FormData();
+  fd.append('chat_id', String(u.id));
+  fd.append('document', new Blob([bytes], { type: /pdf$/i.test(name) ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), name);
+  if (b.caption) fd.append('caption', clean(b.caption, 900));
+  const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendDocument`, { method: 'POST', body: fd });
+  const d = await r.json().catch(() => ({}));
+  if (!d.ok) return json(req, { error: 'start_bot', detail: d.description || '' }, 400);
+  return json(req, { ok: true });
 }
 
 // ---------- партнёры (корпоративный кабинет)
@@ -350,6 +371,7 @@ export default {
       if (url.pathname === '/webhook' && req.method === 'POST') return await webhook(req, env);
       if (url.pathname === '/api/order' && req.method === 'POST') return await createOrder(req, env);
       if (url.pathname === '/api/admin' && req.method === 'POST') return await adminApi(req, env);
+      if (url.pathname === '/api/doc' && req.method === 'POST') return await docApi(req, env);
       if (url.pathname === '/api/ev' && req.method === 'POST') return await evApi(req, env);
       if (url.pathname === '/api/corp' && req.method === 'POST') return await corpApi(req, env);
       if (url.pathname === '/') return new Response('CYBERSPACE orders server: OK', { headers: { 'content-type': 'text/plain; charset=utf-8' } });

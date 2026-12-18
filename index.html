@@ -62,6 +62,7 @@ h3{font-size:16px;margin:14px 2px 8px}
 .cbadge{margin-left:6px;font-size:11px;font-weight:700;color:#4338ca;background:#eef2ff;border-radius:6px;padding:1px 5px;white-space:nowrap}
 .rt{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px}.rt td{padding:4px 3px;border-top:1px solid #eef0f4;vertical-align:top}.rt td:last-child{text-align:right;white-space:nowrap}
 .spec{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;margin:10px 0;font-size:13px}.spec td{padding:7px 10px;border-bottom:1px solid #eef0f4}.spec tr:last-child td{border:0}.spec td:first-child{color:var(--mute,#6b7280);width:45%}.spec td:last-child{font-weight:600}
+.pdfmode{width:700px!important;max-width:none!important;background:#fff;padding:0!important;box-shadow:none!important}
 .flt .chk input{width:18px;height:18px;margin:0;padding:0;flex:none;accent-color:#16a34a}.flt .chk{white-space:nowrap}.flt select{flex:1 1 140px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -931,6 +932,17 @@ function dlBlob(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
+// В Telegram скачивание из мини-приложения не работает: файл присылает бот в чат.
+const SD_T = () => ({ az: { sending: 'Fayl hazırlanır…', sent: '✅ Fayl bot ilə çata göndərildi', bot: 'Botu açıb «Start» basın, sonra yenidən cəhd edin' },
+  ru: { sending: 'Готовлю файл…', sent: '✅ Файл отправлен вам в чат с ботом', bot: 'Откройте бота и нажмите «Start», затем повторите' },
+  en: { sending: 'Preparing the file…', sent: '✅ The file was sent to your chat with the bot', bot: 'Open the bot and press «Start», then try again' } })[lang] || {};
+const blobB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+async function sendDoc(blob, name, caption) {
+  await api('/api/doc', { initData: TG.initData, name, caption: caption || '', b64: await blobB64(blob) });
+  haptic(); toast(SD_T().sent);
+  try { TG.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+}
+const canSendDoc = () => IN_TG && !!CONFIG.api;
 function dlViaBrowser(payload) {
   const u = location.origin + location.pathname + '#dl=' + b64u(payload);
   toast(DL_T().opening);
@@ -999,6 +1011,11 @@ async function offerBlob(inv) {
 const offerName = inv => `CYBERSPACE_Qiymet_teklifi_${String(inv.n || Date.now()).replace(/[^\w.-]/g, '_')}.xlsx`;
 async function offerXlsx(inv) {
   if (!inv || !(inv.i || []).length) return toast('—');
+  if (canSendDoc()) {
+    toast(SD_T().sending);
+    try { return await sendDoc(await offerBlob(inv), offerName(inv), 'Qiymət təklifi № ' + (inv.n || '')); }
+    catch (e) { console.error(e); if (e.message === 'start_bot') return toast(SD_T().bot); }
+  }
   if (IN_TG) return dlViaBrowser({ k: 'offer', inv });
   try { dlBlob(await offerBlob(inv), offerName(inv)); } catch (e) { console.error(e); toast(t('err')); }
 }
@@ -1048,15 +1065,33 @@ async function plPrint() {
   window.print();
 }
 let INV = null;
+function pdfLib() {
+  if (window.html2pdf) return Promise.resolve();
+  const src = ['https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js', 'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js'];
+  return src.reduce((p, u) => p.catch(() => new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = rej; document.head.append(s); })), Promise.reject());
+}
+async function invPdf(inv) {
+  const name = `Qaime_${String(inv.n || '').replace(/[^\w-]/g, '')}.pdf`;
+  toast(SD_T().sending);
+  try {
+    await pdfLib();
+    const el = $('#invDoc'); el.classList.add('pdfmode');
+    const blob = await html2pdf().set({ margin: [8, 8, 8, 8], image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, backgroundColor: "#fff", width: 700, windowWidth: 700 }, jsPDF: { unit: 'mm', format: 'a4' }, pagebreak: { mode: ['css', 'legacy'], avoid: 'tr' } }).from(el).outputPdf('blob');
+    el.classList.remove('pdfmode');
+    if (canSendDoc()) return await sendDoc(blob, name, (INV_T[lang] || INV_T.ru).title + ' № ' + (inv.n || ''));
+    dlBlob(blob, name);
+  } catch (e) { console.error(e); toast(e.message === 'start_bot' ? SD_T().bot : t('err')); }
+}
 function invoiceView() {
   bar('');
   const inv = route.inv || INV;
   if (!inv) { $('#app').innerHTML = '<div class="empty">—</div>'; return; }
   const T = INV_T[lang] || INV_T.ru;
   $('#app').innerHTML = `<div class="noprint" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-    <button class="pri" style="flex:1" onclick="window.print()">🖨 ${T.print}</button>
+    <button class="pri" style="flex:1;background:#b91c1c" onclick="invPdf(route.inv||INV)">📄 PDF</button>
+    ${IN_TG ? '' : `<button class="pri" style="flex:1" onclick="window.print()">🖨 ${T.print}</button>`}
     <button class="pri" style="flex:1;background:#1d6f42" onclick="offerXlsx(route.inv||INV)">📊 ${T.xlsx}</button>
-    ${TG ? `<button style="flex:1" onclick="openLink(invLink(route.inv||INV))">🌐 ${T.browser}</button>` : ''}
+    ${IN_TG && !CONFIG.api ? `<button style="flex:1" onclick="openLink(invLink(route.inv||INV))">🌐 ${T.browser}</button>` : ''}
     <button onclick="go('home')">✕</button></div>${invoiceHtml(inv)}`;
 }
 async function dlFromHash() {
@@ -1079,7 +1114,7 @@ async function dlFromHash() {
   return true;
 }
 function openInvoiceFromHash() {
-  const m = location.hash.match(/^#inv=([A-Za-z0-9_-]+)/);
+  const m = location.hash.match(/^#inv=([A-Za-z0-9_-]+)/) || location.search.match(/[?&]inv=([A-Za-z0-9_-]+)/);
   if (!m) return false;
   try { INV = unb64u(m[1]); go('inv', { inv: INV }, false); return true; } catch (e) { return false; }
 }
