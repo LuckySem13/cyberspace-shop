@@ -1166,6 +1166,11 @@ async function ordStatus(n, st) {
 async function ordDone(n) {
   const o = ordGet(n); if (!o) return;
   if (!o.stockOff) {
+    if (!localStorage.getItem(TOKEN_KEY)) {
+      toast('Статус «Выдан» сохранён. Чтобы списывать остаток, подключите GitHub во вкладке 🏷 Товары.');
+      if (o.status !== 'done') await ordStatus(n, 'done');
+      return;
+    }
     const ok = await new Promise(r => TG && TG.showConfirm ? TG.showConfirm(`Списать со склада товары заказа № ${n}?`, r) : r(confirm('Списать остаток?')));
     if (!ok) return;
     if (!SHA) await adminReload();
@@ -1347,20 +1352,20 @@ async function admReport() {
 async function adminView() {
   bar('');
   if (!isAdmin()) { $('#app').innerHTML = '<div class="empty">⛔</div>'; return; }
-  if (!localStorage.getItem(TOKEN_KEY)) return tokenView();
   const tabs = [['orders', '📦 Заказы'], ['companies', '🤝 Партнёры'], ['report', '📊 Отчёт'], ['products', '🏷 Товары'], ['add', '➕ Добавить'], ['disc', '🔥 Скидки'], ['excel', '📥 Excel'], ['brands', '🏢 Бренды'], ['testers', '🧪 Тестеры'], ['settings', '⚙️ Настройки'], ['inv', '🧾 Накладная']];
   $('#app').innerHTML = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${A.tab === k ? 'on' : ''}" onclick="A.tab='${k}';adminView()">${n}</button>`).join('')}</div><div id="adm"><div class="empty">Загружаю данные из GitHub…</div></div>`;
   try {
     if (A.tab === 'inv') return admInvoice();
     if (A.tab === 'orders') return admOrders();
     if (A.tab === 'companies') return admCompanies();
-    if (A.tab === 'report') { if (!SHA) await adminReload(); return admReport(); }
+    if (A.tab === 'report') return admReport();
+    if (!localStorage.getItem(TOKEN_KEY)) return tokenView();
     if (!SHA) await adminReload();
     ({ products: admProducts, add: admAdd, disc: admDisc, excel: admExcel, brands: admBrands, testers: admTesters, settings: admSettings })[A.tab]();
   } catch (e) { $('#adm').innerHTML = `<div class="box err">Ошибка: ${esc(e.message)}</div><button onclick="localStorage.removeItem('${TOKEN_KEY}');SHA=null;adminView()">Ввести токен заново</button>`; }
 }
 function tokenView() {
-  $('#app').innerHTML = `<h2>⚙️ Подключение админки</h2><div class="box small">
+  ($('#adm') || $('#app')).innerHTML = `<div class="box small" style="background:#fff7e6">Заказы, партнёры и отчёт работают без этого ключа. Он нужен только для изменения товаров, цен, скидок и списания остатков.</div><h2>⚙️ Подключение GitHub</h2><div class="box small">
     Админка сохраняет изменения прямо в ваш репозиторий <b>${esc(CONFIG.repo)}</b>. Для этого один раз нужен ключ доступа GitHub:
     <ol style="padding-left:18px">
       <li>Откройте на компьютере <b>github.com → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
