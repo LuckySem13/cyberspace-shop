@@ -52,6 +52,13 @@ h3{font-size:16px;margin:14px 2px 8px}
 .cat .ic{font-size:26px}
 .cat b{font-size:15px;line-height:1.2}
 .cat small{opacity:.85}
+.rel{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.rc{flex:0 0 130px;background:#fff;border:1px solid #eef0f4;border-radius:12px;padding:8px;cursor:pointer}
+.rc .ri{height:84px;display:flex;align-items:center;justify-content:center}.rc .ri img{max-width:100%;max-height:84px;object-fit:contain}.rc .ri span{font-size:30px}
+.rc .rn{font-size:11.5px;font-weight:600;height:30px;overflow:hidden;margin:4px 0}
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}.flt select,.flt .pr2 input{border:1px solid var(--line,#e3e5ee);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}
+.flt select{max-width:180px}.flt .chk{display:flex;align-items:center;gap:6px;border:1px solid #e3e5ee;border-radius:10px;padding:6px 10px;font-size:13px;background:#fff;cursor:pointer}.flt .chk.on{border-color:#16a34a;background:#e8f6ee}
+.flt .pr2{display:flex;align-items:center;gap:4px}.flt .pr2 input{width:92px}
+.flt .chk input{width:18px;height:18px;margin:0;padding:0;flex:none;accent-color:#16a34a}.flt .chk{white-space:nowrap}.flt select{flex:1 1 140px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{white-space:nowrap;min-height:36px;border-radius:18px;background:#fff;border:1px solid var(--line);font-weight:600;font-size:14px}
@@ -344,6 +351,83 @@ function qty(id, d) {
   document.querySelectorAll(`#pc${id} .act, #sheetAct`).forEach(el => el.innerHTML = actHtml(P(id)));
   if (route.name === 'cart') cartView(); else cartBar();
 }
+// ---- «С этим товаром берут» и «Под заказ»
+const REL = {
+  'electrical/breakers': ['electrical/boxes', 'electrical/rcd', 'electrical/terminals', 'electrical/cable'],
+  'electrical/rcd': ['electrical/breakers', 'electrical/boxes', 'electrical/terminals'],
+  'electrical/terminals': ['electrical/breakers', 'electrical/cable', 'electrical/boxes'],
+  'electrical/cable': ['electrical/conduit', 'electrical/terminals', 'mechanics/fasteners'],
+  'electrical/boxes': ['electrical/breakers', 'electrical/rcd', 'electrical/terminals'],
+  'electrical/sockets': ['electrical/sockets', 'electrical/conduit', 'electrical/cable'],
+  'electrical/lighting': ['electrical/cable', 'electrical/sockets', 'electrical/conduit'],
+  'electrical/conduit': ['electrical/cable', 'mechanics/fasteners', 'electrical/boxes'],
+  'cctv/ip': ['cctv/nvr', 'cctv/accessories', 'datacenter/cabling', 'network/switches'],
+  'cctv/ptz': ['cctv/nvr', 'cctv/accessories', 'datacenter/cabling'],
+  'cctv/analog': ['cctv/nvr', 'cctv/accessories'],
+  'cctv/nvr': ['cctv/ip', 'it/storage', 'it/monitors', 'datacenter/cabling'],
+  'cctv/accessories': ['cctv/ip', 'cctv/nvr'],
+  'network/switches': ['network/sfp', 'network/patch', 'datacenter/racks', 'datacenter/cabling'],
+  'network/sfp': ['network/switches', 'network/patch'],
+  'network/patch': ['datacenter/cabling', 'network/switches', 'datacenter/racks'],
+  'network/wifi': ['network/switches', 'network/patch', 'datacenter/cabling'],
+  'datacenter/racks': ['datacenter/pdu', 'datacenter/cooling', 'network/patch', 'it/ups'],
+  'datacenter/cabling': ['network/patch', 'datacenter/racks', 'mechanics/tools'],
+  'security/access': ['security/locks', 'fire/modules', 'security/intercom'],
+  'security/locks': ['security/access', 'fire/modules'],
+  'security/intercom': ['security/access', 'security/locks'],
+  'security/turnstiles': ['security/access'],
+  'fire/detectors': ['fire/panels', 'fire/sirens', 'fire/modules', 'electrical/cable'],
+  'fire/panels': ['fire/detectors', 'fire/sirens', 'fire/modules'],
+  'fire/sirens': ['fire/panels', 'fire/detectors'],
+  'mechanics/trays': ['mechanics/fasteners', 'electrical/cable'],
+  'automation/relays': ['automation/contactors', 'electrical/breakers', 'electrical/boxes'],
+  'automation/contactors': ['automation/relays', 'electrical/breakers'],
+};
+function related(p, n = 8) {
+  const s = subOf(p), c = catOf(p); if (!s || !c) return [];
+  const keys = REL[c.code + '/' + s.code] || [c.code + '/' + s.code];
+  const subIds = keys.map(k => { const [cc, sc] = k.split('/'); const cid = (D.cats.find(x => x.code === cc) || {}).id; return (D.subs.find(x => x.cat_id === cid && x.code === sc) || {}).id; }).filter(Boolean);
+  const pool = D.products.filter(x => x.id !== p.id && subIds.includes(x.sub) && x.stock > 0);
+  const score = x => (x.brand && x.brand === p.brand ? 2 : 0) + (x.img ? 1 : 0) + (subIds.indexOf(x.sub) === 0 ? 0.5 : 0);
+  const out = [], seen = new Set();
+  // по 2 товара из каждой связанной группы, чтобы подборка была разнообразной
+  for (const sid of subIds) pool.filter(x => x.sub === sid).sort((a, b) => score(b) - score(a)).slice(0, 2).forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); out.push(x); } });
+  return out.slice(0, n);
+}
+const RT = () => ({ az: { rel: 'Bununla birlikdə alırlar', ask: '📩 Qiymət və müddəti soruş', askT: 'Müddət və qiymət sorğusu', qty: 'Say', sent: 'Sorğu göndərildi! Tezliklə cavab verəcəyik.', send: 'Göndər' },
+  ru: { rel: 'С этим товаром берут', ask: '📩 Узнать срок и цену', askT: 'Запрос срока и цены', qty: 'Количество', sent: 'Запрос отправлен! Скоро ответим.', send: 'Отправить' },
+  en: { rel: 'Frequently bought together', ask: '📩 Ask for price & lead time', askT: 'Price & lead time request', qty: 'Quantity', sent: 'Request sent! We will reply soon.', send: 'Send' } })[lang] || {};
+function relHtml(p) {
+  const r = related(p); if (!r.length) return '';
+  return `<h3 style="margin:14px 0 8px;font-size:15px">${RT().rel}</h3><div class="rel">${r.map(x => `<div class="rc" onclick="this.closest('.sheet-bg').remove();openP(${x.id})">
+    <div class="ri">${x.img ? `<img loading="lazy" src="${x.img}" alt="">` : `<span>${(catOf(x) || {}).icon || '📦'}</span>`}</div>
+    <div class="rn">${esc(nm(x))}</div><div class="price" style="font-size:13px">${money(x.final)}</div>
+    <button class="pri" style="width:100%;padding:6px;font-size:12px" onclick="event.stopPropagation();qty(${x.id},1);this.textContent='✓'">+ ${t('add')}</button></div>`).join('')}</div>`;
+}
+function askPrice(id) {
+  const p = P(id), L = RT(), f = form;
+  const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  bg.innerHTML = `<div class="sheet"><h2>${L.askT}</h2><div class="box small"><b>${esc(nm(p))}</b><br>${t('sku')}: ${esc(p.sku)}</div>
+    <label>${t('name')} *</label><input id="ak_n" value="${esc(f.name || '')}"><label>${t('phone')} *</label><input id="ak_p" type="tel" value="${esc(f.phone || '+994 ')}">
+    <label>${L.qty}</label><input id="ak_q" inputmode="numeric" value="1">
+    <button class="pri" style="width:100%;margin-top:12px" onclick="askSend(${id})">${L.send}</button>
+    <button class="ghost" style="width:100%;margin-top:8px" onclick="this.closest('.sheet-bg').remove()">${t('back')}</button></div>`;
+  document.body.append(bg);
+}
+async function askSend(id) {
+  const p = P(id), L = RT(), name = $('#ak_n').value.trim(), phone = $('#ak_p').value.trim(), q = Math.max(1, parseInt($('#ak_q').value) || 1);
+  if (!name || (phone.match(/\d/g) || []).length < 7) return toast(t('fill'));
+  Object.assign(form, { name, phone }); localStorage.setItem('form', JSON.stringify(form));
+  const text = `📩 ${L.askT}\n${nm(p)} [${p.sku}] — ${q}\n👤 ${name}\n📞 ${phone}`;
+  if (CONFIG.api) {
+    try {
+      await api('/api/order', { initData: TG ? TG.initData : '', kind: 'request', n: 'RQ-' + newOrderNo().slice(3), lang, c: name, p: phone, comment: L.askT, i: [{ sku: p.sku, name: nm(p), q, price: p.final }] });
+      document.querySelectorAll('.sheet-bg').forEach(x => x.remove()); toast('✅ ' + L.sent); return;
+    } catch (e) { console.error(e); }
+  }
+  openLink(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`);
+  document.querySelectorAll('.sheet-bg').forEach(x => x.remove());
+}
 function openP(id) {
   const p = P(id), c = catOf(p), s = subOf(p);
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
@@ -355,6 +439,8 @@ function openP(id) {
       <div class="small muted" style="margin-top:6px">${p.brand ? t('brand') + ': <b>' + esc(p.brand) + '</b> · ' : ''}${t('sku')}: <b>${esc(p.sku)}</b></div></div>
     ${nm(p, 'd_') ? `<div class="box small" style="white-space:pre-wrap">${esc(nm(p, 'd_'))}</div>` : ''}
     <div id="sheetAct">${actHtml(p)}</div>
+    ${p.stock > 0 ? '' : `<button class="sec" style="width:100%;margin-top:8px" onclick="askPrice(${p.id})">${RT().ask}</button>`}
+    ${relHtml(p)}
     <button class="ghost" style="width:100%;margin-top:8px" onclick="this.closest('.sheet-bg').remove()">${t('back')}</button></div>`;
   document.body.append(bg);
 }
@@ -397,24 +483,57 @@ function home() {
     <div class="foot">CYBERSPACE · cyberspace.az${UID ? ' · ID ' + UID : ''}</div>`;
   cartBar();
 }
+// ---- фильтры каталога
+const FT = () => ({
+  az: { all: 'Bütün brendlər', stock: 'Yalnız stokda', sort: 'Sıralama', s0: 'Standart', s1: 'Əvvəl ucuz', s2: 'Əvvəl bahalı', s3: 'Ad üzrə', from: 'Qiymət, ₼ -dan', to: '-dək', reset: 'Sıfırla', found: 'tapıldı' },
+  ru: { all: 'Все бренды', stock: 'Только в наличии', sort: 'Сортировка', s0: 'По умолчанию', s1: 'Сначала дешевле', s2: 'Сначала дороже', s3: 'По названию', from: 'Цена от, ₼', to: 'до', reset: 'Сбросить', found: 'найдено' },
+  en: { all: 'All brands', stock: 'In stock only', sort: 'Sort', s0: 'Default', s1: 'Price: low to high', s2: 'Price: high to low', s3: 'By name', from: 'Price from, ₼', to: 'to', reset: 'Reset', found: 'found' }
+})[lang] || {};
+let FLT = { ctx: '', brand: '', stock: false, sort: '', min: '', max: '' };
+function fltCtx() { const k = route.name + ':' + (route.id || '') + ':' + (route.sub || '') + ':' + (route.q || ''); if (FLT.ctx !== k) FLT = { ctx: k, brand: '', stock: FLT.stock, sort: FLT.sort, min: '', max: '' }; }
+function applyFlt(list) {
+  const mn = parseFloat(String(FLT.min).replace(',', '.')), mx = parseFloat(String(FLT.max).replace(',', '.'));
+  let r = list.filter(p => (!FLT.brand || p.brand === FLT.brand) && (!FLT.stock || p.stock > 0) && (isNaN(mn) || p.final >= mn * 100) && (isNaN(mx) || p.final <= mx * 100));
+  if (FLT.sort === '1') r = [...r].sort((a, b) => a.final - b.final);
+  else if (FLT.sort === '2') r = [...r].sort((a, b) => b.final - a.final);
+  else if (FLT.sort === '3') r = [...r].sort((a, b) => String(nm(a)).localeCompare(String(nm(b))));
+  else r = [...r].sort((a, b) => (b.stock > 0) - (a.stock > 0));
+  return r;
+}
+function fltHtml(base, shown) {
+  const L = FT(), bc = {};
+  for (const p of base) if (p.brand) bc[p.brand] = (bc[p.brand] || 0) + 1;
+  const brands = Object.entries(bc).sort((a, b) => b[1] - a[1]);
+  const on = FLT.brand || FLT.stock || FLT.sort || FLT.min || FLT.max;
+  return `<div class="flt">
+    <select onchange="FLT.brand=this.value;render()"><option value="">${L.all}</option>${brands.map(([b, n]) => `<option value="${esc(b)}" ${FLT.brand === b ? 'selected' : ''}>${esc(b)} · ${n}</option>`).join('')}</select>
+    <select onchange="FLT.sort=this.value;render()">${['0', '1', '2', '3'].map(k => `<option value="${k === '0' ? '' : k}" ${(FLT.sort || '0') === k ? 'selected' : ''}>${L['s' + k]}</option>`).join('')}</select>
+    <label class="chk ${FLT.stock ? 'on' : ''}"><input type="checkbox" ${FLT.stock ? 'checked' : ''} onchange="FLT.stock=this.checked;render()"> ${L.stock}</label>
+    <div class="pr2"><input inputmode="decimal" placeholder="${L.from}" value="${esc(FLT.min)}" onchange="FLT.min=this.value;render()"><span>—</span><input inputmode="decimal" placeholder="${L.to}" value="${esc(FLT.max)}" onchange="FLT.max=this.value;render()"></div>
+    ${on ? `<button class="ghost" onclick="Object.assign(FLT,{brand:'',stock:false,sort:'',min:'',max:''});render()">✕ ${L.reset}</button>` : ''}
+    <span class="small muted" style="align-self:center">${shown} ${L.found}</span></div>`;
+}
 function cat() {
   const c = D.cats.find(x => x.id === route.id);
   const subs = D.subs.filter(s => s.cat_id === c.id);
   const sid = route.sub || 0;
-  const list = D.products.filter(p => sid ? p.sub === sid : subs.some(s => s.id === p.sub));
+  fltCtx();
+  const base = D.products.filter(p => sid ? p.sub === sid : subs.some(s => s.id === p.sub)), list = applyFlt(base);
   $('#app').innerHTML = `
-    <div class="hero" style="${catBg(c)};margin-bottom:12px"><b>${c.icon} ${esc(nm(c))}</b><span>${list.length} ${t('items')}</span></div>
+    <div class="hero" style="${catBg(c)};margin-bottom:12px"><b>${c.icon} ${esc(nm(c))}</b><span>${base.length} ${t('items')}</span></div>
     <div class="chips"><button class="chip ${sid ? '' : 'on'}" onclick="go('cat',{id:${c.id}},false)">${t('all')}</button>
       ${subs.map(s => { const n = D.products.filter(p => p.sub === s.id).length;
         return `<button class="chip ${sid === s.id ? 'on' : ''}" onclick="go('cat',{id:${c.id},sub:${s.id}},false)">${esc(nm(s))}${n ? ' · ' + n : ''}</button>`; }).join('')}</div>
+    ${fltHtml(base, list.length)}
     ${list.length ? gridHtml(list) : `<div class="empty">${t('empty')}</div>`}`;
   cartBar();
 }
 function searchView() {
   const q = String(route.q || '').trim().toLowerCase();
-  const list = q ? D.products.filter(p => [p.ru, p.az, p.en, p.sku, p.brand].some(x => String(x || '').toLowerCase().includes(q))) : [];
+  fltCtx();
+  const base = q ? D.products.filter(p => [p.ru, p.az, p.en, p.sku, p.brand].some(x => String(x || '').toLowerCase().includes(q))) : [], list = applyFlt(base);
   $('#app').innerHTML = `<div class="search"><input id="q" value="${esc(route.q || '')}" placeholder="${t('search')}" onkeydown="if(event.key==='Enter')go('search',{q:this.value},false)"><button onclick="go('search',{q:$('#q').value},false)">🔎</button></div>
-    <div style="height:12px"></div>${list.length ? gridHtml(list) : `<div class="empty">${t('nothing')}</div>`}`;
+    <div style="height:12px"></div>${base.length ? fltHtml(base, list.length) : ''}${list.length ? gridHtml(list) : `<div class="empty">${t('nothing')}</div>`}`;
   cartBar();
 }
 

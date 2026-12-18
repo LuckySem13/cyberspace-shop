@@ -55,7 +55,7 @@ async function getOrder(env, n) { const s = await env.ORDERS.get('o:' + n); retu
 const clean = (s, n = 200) => String(s ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 
 function orderMsg(o, env) {
-  const L = [`🔔 <b>Заказ № ${esc(o.n)}</b>${o.test ? ' 🧪 ТЕСТ' : ''}  ·  ${STATUSES[o.status] || o.status}`, ''];
+  const L = [`${o.kind === 'request' ? '📩 <b>Запрос срока и цены' : '🔔 <b>Заказ'} № ${esc(o.n)}</b>${o.test ? ' 🧪 ТЕСТ' : ''}  ·  ${STATUSES[o.status] || o.status}`, ''];
   o.i.forEach((it, k) => L.push(`${k + 1}. ${esc(it.name)} [${esc(it.sku)}] — ${it.q} × ${money(it.price)} = <b>${money(it.q * it.price)}</b>`));
   L.push('', `💰 <b>Итого: ${money(o.total)}</b>`, '', `👤 ${esc(o.c)}`, `📞 ${esc(o.p)}`);
   if (o.co) L.push(`🏢 ${esc(o.co)}`);
@@ -104,7 +104,7 @@ async function createOrder(req, env) {
   let n = clean(b.n, 40).replace(/[^\w-]/g, '') || ('CS-' + Date.now());
   if (await getOrder(env, n)) n += '-' + Math.random().toString(36).slice(2, 5);
   const o = {
-    n, created: Date.now(), status: 'new', lang: clean(b.lang, 2),
+    n, created: Date.now(), status: 'new', lang: clean(b.lang, 2), kind: b.kind === 'request' ? 'request' : 'order',
     c: clean(b.c), p: clean(b.p, 40), co: clean(b.co), a: clean(b.a, 300), comment: clean(b.comment, 1000), delivery: b.delivery === 'pickup' ? 'pickup' : 'delivery',
     inv: /^https:\/\//.test(b.inv || '') ? String(b.inv).slice(0, 4000) : '', test: !!b.test,
     i: items, total: items.reduce((s, x) => s + x.q * x.price, 0),
@@ -114,7 +114,7 @@ async function createOrder(req, env) {
   await notify(env, o);
   await saveOrder(env, o);
   const idx = await getIdx(env); idx.unshift(n); await env.ORDERS.put('idx', JSON.stringify(idx.slice(0, 2000)));
-  if (u) trySend(env, u.id, (o.lang === 'ru' ? `✅ Заказ № ${n} принят! Мы скоро свяжемся с вами.` : o.lang === 'en' ? `✅ Order ${n} received! We will contact you shortly.` : `✅ Sifariş № ${n} qəbul olundu! Tezliklə sizinlə əlaqə saxlayacağıq.`));
+  if (u && o.kind !== 'request') trySend(env, u.id, (o.lang === 'ru' ? `✅ Заказ № ${n} принят! Мы скоро свяжемся с вами.` : o.lang === 'en' ? `✅ Order ${n} received! We will contact you shortly.` : `✅ Sifariş № ${n} qəbul olundu! Tezliklə sizinlə əlaqə saxlayacağıq.`));
   return json(req, { ok: true, n });
 }
 
