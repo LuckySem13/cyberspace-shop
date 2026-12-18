@@ -222,7 +222,7 @@ const CATALOG = [{"code":"electrical","icon":"⚡","sort":0,"color":"#F5A623","d
 
 const num = v => { const x = String(v ?? '').replace(/\s/g, '').replace(',', '.').replace('₼', ''); return x === '' ? null : Number(x); };
 const norm = v => String(v ?? '').trim().toLowerCase();
-const IMGV = '2';
+const IMGV = '3';
 const imgSrc = v => { v = String(v || '').trim(); if (!v) return null; return /^(https?:|data:)/.test(v) || v.includes('?') ? v : v + '?v=' + IMGV; };
 
 const hashId = str => { let h = 5381; for (const ch of String(str)) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0; return h % 2000000000 + 1; };
