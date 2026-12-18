@@ -18,7 +18,9 @@ const STATUSES = {
 const enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const admins = env => String(env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
+// Переменные читаем без учёта регистра имени (ADMIN_IDS = admin_ids). Если ID админа не задан, используется ID владельца магазина.
+const envv = (env, k) => { for (const [n, v] of Object.entries(env)) if (n.toUpperCase().replace(/\s/g, '') === k && typeof v !== 'object') return String(v).trim(); return ''; };
+const admins = env => String(envv(env, 'ADMIN_IDS') || '210353794').split(/[,;\s]+/).map(s => s.trim()).filter(Boolean);
 const money = c => { const s = ((+c || 0) / 100).toFixed(2).replace(/\.00$/, ''); const [a, b] = s.split('.'); return a.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (b ? '.' + b : '') + ' ₼'; };
 
 function cors(req) {
@@ -340,6 +342,7 @@ async function setup(req, env) {
 
 export default {
   async fetch(req, env) {
+    env = { ...env, SHOP_URL: envv(env, 'SHOP_URL') || 'https://luckysem13.github.io/cyberspace-shop/', BOT_TOKEN: envv(env, 'BOT_TOKEN'), CALLMEBOT_PHONE: envv(env, 'CALLMEBOT_PHONE'), CALLMEBOT_KEY: envv(env, 'CALLMEBOT_KEY'), ORDERS: env.ORDERS || Object.entries(env).find(([n]) => n.toUpperCase() === 'ORDERS')?.[1] };
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
     try {
