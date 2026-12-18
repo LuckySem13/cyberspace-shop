@@ -8,6 +8,7 @@
 //   CALLMEBOT_PHONE  — (необязательно) номер WhatsApp для уведомлений, только цифры
 //   CALLMEBOT_KEY    — (необязательно) Secret: ключ CallMeBot
 // Привязка KV (Settings → Bindings → KV namespace): имя переменной ORDERS.
+// Партнёры (корпоративный кабинет): компании, их скидки, сессии и история предложений тоже хранятся в KV ORDERS.
 // После сохранения откройте один раз  https://<адрес-воркера>/setup  — бот начнёт присылать заказы и принимать кнопки статусов.
 
 const STATUSES = {
@@ -55,11 +56,16 @@ async function getOrder(env, n) { const s = await env.ORDERS.get('o:' + n); retu
 const clean = (s, n = 200) => String(s ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 
 function orderMsg(o, env) {
-  const L = [`${o.kind === 'request' ? '📩 <b>Запрос срока и цены' : '🔔 <b>Заказ'} № ${esc(o.n)}</b>${o.test ? ' 🧪 ТЕСТ' : ''}  ·  ${STATUSES[o.status] || o.status}`, ''];
+  const head = { request: '📩 <b>Запрос срока и цены', partner: '🤝 <b>Заявка «Стать партнёром»', offer: '📊 <b>Заказ из предложения' }[o.kind] || '🔔 <b>Заказ';
+  const L = [`${head} № ${esc(o.n)}</b>${o.test ? ' 🧪 ТЕСТ' : ''}  ·  ${STATUSES[o.status] || o.status}`, ''];
   o.i.forEach((it, k) => L.push(`${k + 1}. ${esc(it.name)} [${esc(it.sku)}] — ${it.q} × ${money(it.price)} = <b>${money(it.q * it.price)}</b>`));
-  L.push('', `💰 <b>Итого: ${money(o.total)}</b>`, '', `👤 ${esc(o.c)}`, `📞 ${esc(o.p)}`);
-  if (o.co) L.push(`🏢 ${esc(o.co)}`);
-  L.push(`${o.delivery === 'pickup' ? '🏬 Самовывоз' : '🚚 Доставка'}${o.a ? ': ' + esc(o.a) : ''}`);
+  if (o.i.length) L.push('', `💰 <b>Итого: ${money(o.total)}</b>`);
+  if (o.i.length) L.push('');
+  L.push(`👤 ${esc(o.c)}`, `📞 ${esc(o.p)}`);
+  if (o.co) L.push(`🏢 ${esc(o.co)}${o.coId ? ' · партнёр' : ''}`);
+  if (o.voen) L.push(`🧾 VÖEN: ${esc(o.voen)}`);
+  if (o.kind !== 'partner') L.push(`${o.delivery === 'pickup' ? '🏬 Самовывоз' : '🚚 Доставка'}${o.a ? ': ' + esc(o.a) : ''}`);
+  else if (o.a) L.push(`🏗 ${esc(o.a)}`);
   if (o.comment) L.push(`💬 ${esc(o.comment)}`);
   if (o.tg) L.push(`✈️ Telegram: ${o.tg.username ? '@' + esc(o.tg.username) : esc(o.tg.name)} (ID ${o.tg.id})`);
   return L.join('\n');
@@ -91,21 +97,22 @@ async function refreshMsgs(env, o) {
 }
 
 // ---------- API
-async function createOrder(req, env) {
-  const b = await req.json();
-  const ip = req.headers.get('cf-connecting-ip') || 'x';
-  const rl = 'rl:' + ip, cnt = +(await env.ORDERS.get(rl) || 0);
-  if (cnt >= 10) return json(req, { error: 'too_many' }, 429);
-  await env.ORDERS.put(rl, String(cnt + 1), { expirationTtl: 3600 });
-
-  const u = b.initData ? await tgUser(b.initData, env) : null;
-  const items = (Array.isArray(b.i) ? b.i : []).slice(0, 200).map(x => ({ sku: clean(x.sku, 60), name: clean(x.name, 200), q: Math.max(1, Math.min(100000, Math.round(+x.q || 1))), price: Math.max(0, Math.round(+x.price || 0)) })).filter(x => x.sku);
-  if (!items.length || !clean(b.c) || String(b.p || '').replace(/\D/g, '').length < 7) return json(req, { error: 'bad_order' }, 400);
+async function rateLimit(env, key, max, ttl = 3600) {
+  const cnt = +(await env.ORDERS.get(key) || 0);
+  if (cnt >= max) return false;
+  await env.ORDERS.put(key, String(cnt + 1), { expirationTtl: ttl });
+  return true;
+}
+const cleanItems = arr => (Array.isArray(arr) ? arr : []).slice(0, 200).map(x => ({ sku: clean(x.sku, 60), name: clean(x.name, 200), q: Math.max(1, Math.min(100000, Math.round(+x.q || 1))), price: Math.max(0, Math.round(+x.price || 0)) })).filter(x => x.sku);
+async function makeOrder(env, b, u, co) {
+  const items = cleanItems(b.i);
   let n = clean(b.n, 40).replace(/[^\w-]/g, '') || ('CS-' + Date.now());
   if (await getOrder(env, n)) n += '-' + Math.random().toString(36).slice(2, 5);
+  const kind = ['request', 'partner', 'offer'].includes(b.kind) ? b.kind : 'order';
   const o = {
-    n, created: Date.now(), status: 'new', lang: clean(b.lang, 2), kind: b.kind === 'request' ? 'request' : 'order',
-    c: clean(b.c), p: clean(b.p, 40), co: clean(b.co), a: clean(b.a, 300), comment: clean(b.comment, 1000), delivery: b.delivery === 'pickup' ? 'pickup' : 'delivery',
+    n, created: Date.now(), status: 'new', lang: clean(b.lang, 2), kind,
+    c: clean(b.c), p: clean(b.p, 40), co: co ? co.name : clean(b.co), coId: co ? co.id : undefined, voen: clean(b.voen, 20),
+    a: clean(b.a, 300), comment: clean(b.comment, 1000), delivery: b.delivery === 'pickup' ? 'pickup' : 'delivery',
     inv: /^https:\/\//.test(b.inv || '') ? String(b.inv).slice(0, 4000) : '', test: !!b.test,
     i: items, total: items.reduce((s, x) => s + x.q * x.price, 0),
     tg: u ? { id: u.id, username: u.username || '', name: [u.first_name, u.last_name].filter(Boolean).join(' ') } : null,
@@ -114,9 +121,126 @@ async function createOrder(req, env) {
   await notify(env, o);
   await saveOrder(env, o);
   const idx = await getIdx(env); idx.unshift(n); await env.ORDERS.put('idx', JSON.stringify(idx.slice(0, 2000)));
-  if (u && o.kind !== 'request') trySend(env, u.id, (o.lang === 'ru' ? `✅ Заказ № ${n} принят! Мы скоро свяжемся с вами.` : o.lang === 'en' ? `✅ Order ${n} received! We will contact you shortly.` : `✅ Sifariş № ${n} qəbul olundu! Tezliklə sizinlə əlaqə saxlayacağıq.`));
-  return json(req, { ok: true, n });
+  return o;
 }
+async function createOrder(req, env) {
+  const b = await req.json();
+  if (!(await rateLimit(env, 'rl:' + (req.headers.get('cf-connecting-ip') || 'x'), 10))) return json(req, { error: 'too_many' }, 429);
+  const u = b.initData ? await tgUser(b.initData, env) : null;
+  const ses = b.token ? await getSession(env, b.token) : null, co = ses ? await getCo(env, ses.co) : null;
+  if (b.kind === 'partner') {
+    if (!clean(b.co) || !clean(b.c) || String(b.p || '').replace(/\D/g, '').length < 7) return json(req, { error: 'bad_order' }, 400);
+    const o = await makeOrder(env, { ...b, i: [], n: 'PR-' + Date.now().toString(36).toUpperCase() }, u, null);
+    return json(req, { ok: true, n: o.n });
+  }
+  if (!cleanItems(b.i).length || !clean(b.c) || String(b.p || '').replace(/\D/g, '').length < 7) return json(req, { error: 'bad_order' }, 400);
+  const o = await makeOrder(env, b, u, co);
+  if (u && o.kind === 'order') trySend(env, u.id, (o.lang === 'ru' ? `✅ Заказ № ${o.n} принят! Мы скоро свяжемся с вами.` : o.lang === 'en' ? `✅ Order ${o.n} received! We will contact you shortly.` : `✅ Sifariş № ${o.n} qəbul olundu! Tezliklə sizinlə əlaqə saxlayacağıq.`));
+  return json(req, { ok: true, n: o.n });
+}
+
+// ---------- партнёры (корпоративный кабинет)
+const ph9 = s => String(s || '').replace(/\D/g, '').slice(-9);
+const rnd = n => hex(crypto.getRandomValues(new Uint8Array(n)));
+async function getCo(env, id) { const s = id && await env.ORDERS.get('co:' + id); return s ? JSON.parse(s) : null; }
+async function getSession(env, tok) { const s = /^[0-9a-f]{64}$/.test(String(tok || '')) && await env.ORDERS.get('s:' + tok); return s ? JSON.parse(s) : null; }
+const pubCo = co => ({ id: co.id, name: co.name, disc: co.disc || 0, brands: co.brands || {}, manager: co.manager || '' });
+async function getOffers(env, id) { return JSON.parse((await env.ORDERS.get('of:' + id)) || '[]'); }
+function cleanCo(c, old) {
+  const brands = {};
+  for (const [k, v] of Object.entries(c.brands || {})) { const b = clean(k, 60), p = Math.max(0, Math.min(90, +v || 0)); if (b && p) brands[b] = p; }
+  return {
+    id: old ? old.id : rnd(6), name: clean(c.name, 120), voen: clean(c.voen, 20), manager: clean(c.manager, 120), note: clean(c.note, 500),
+    phones: [...new Set((Array.isArray(c.phones) ? c.phones : String(c.phones || '').split(/[,;\n]/)).map(ph9).filter(p => p.length === 9))].slice(0, 20),
+    disc: Math.max(0, Math.min(90, +c.disc || 0)), brands, tg: old ? old.tg || [] : [], created: old ? old.created : Date.now(), updated: Date.now(),
+  };
+}
+async function corpApi(req, env) {
+  const b = await req.json(), a = b.action;
+  if (a === 'code' || a === 'verify') {
+    const ph = ph9(b.phone);
+    if (ph.length !== 9) return json(req, { error: 'bad_phone' }, 400);
+    const id = await env.ORDERS.get('ph:' + ph), co = await getCo(env, id);
+    if (!co) return json(req, { error: 'not_partner' }, 404);
+    if (a === 'code') {
+      if (!(await rateLimit(env, 'cdr:' + ph, 5))) return json(req, { error: 'too_many' }, 429);
+      const u = b.initData ? await tgUser(b.initData, env) : null, to = u ? u.id : (co.tg || [])[0];
+      if (!to) return json(req, { error: 'open_in_tg' }, 400);
+      const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+      try { await tg(env, 'sendMessage', { chat_id: to, text: `🔐 Код входа в кабинет партнёра CYBERSPACE: <b>${code}</b>\nНикому не сообщайте этот код. Он действует 10 минут.`, parse_mode: 'HTML' }); }
+      catch (e) { return json(req, { error: 'start_bot' }, 400); }
+      await env.ORDERS.put('cd:' + ph, JSON.stringify({ code, tg: to, tries: 0 }), { expirationTtl: 600 });
+      return json(req, { ok: true, via: u ? 'this' : 'linked' });
+    }
+    const rec = JSON.parse((await env.ORDERS.get('cd:' + ph)) || 'null');
+    if (!rec) return json(req, { error: 'expired' }, 400);
+    if (String(b.code || '').trim() !== rec.code) {
+      rec.tries++;
+      if (rec.tries >= 5) await env.ORDERS.delete('cd:' + ph); else await env.ORDERS.put('cd:' + ph, JSON.stringify(rec), { expirationTtl: 600 });
+      return json(req, { error: 'bad_code' }, 400);
+    }
+    await env.ORDERS.delete('cd:' + ph);
+    if (!(co.tg || []).includes(rec.tg)) { co.tg = [...(co.tg || []), rec.tg].slice(-10); await env.ORDERS.put('co:' + co.id, JSON.stringify(co)); }
+    const token = rnd(32);
+    await env.ORDERS.put('s:' + token, JSON.stringify({ co: co.id, ph, tg: rec.tg, t: Date.now() }), { expirationTtl: 86400 * 90 });
+    return json(req, { token, me: pubCo(co) });
+  }
+  const ses = await getSession(env, b.token), co = ses && await getCo(env, ses.co);
+  if (!co) return json(req, { error: 'auth' }, 401);
+  if (a === 'me') return json(req, { me: pubCo(co) });
+  if (a === 'logout') { await env.ORDERS.delete('s:' + b.token); return json(req, { ok: true }); }
+  if (a === 'offers') return json(req, { offers: await getOffers(env, co.id) });
+  if (a === 'save_offer') {
+    const f = b.offer || {}, items = (Array.isArray(f.i) ? f.i : []).slice(0, 200).map(x => [clean(x[0], 60), Math.max(1, Math.round(+x[1] || 1)), Math.max(0, Math.round(+x[2] || 0))]).filter(x => x[0]);
+    if (!items.length) return json(req, { error: 'empty' }, 400);
+    const of = { n: clean(f.n, 40), d: Date.now(), c: clean(f.c), p: clean(f.p, 40), co: clean(f.co), a: clean(f.a, 300), mk: clean(f.mk, 10), i: items, total: items.reduce((s, x) => s + x[1] * x[2], 0) };
+    const list = (await getOffers(env, co.id)).filter(x => x.n !== of.n); list.unshift(of);
+    await env.ORDERS.put('of:' + co.id, JSON.stringify(list.slice(0, 100)));
+    return json(req, { ok: true });
+  }
+  if (a === 'to_order') {
+    if (!(await rateLimit(env, 'rlo:' + co.id, 20))) return json(req, { error: 'too_many' }, 429);
+    const u = b.initData ? await tgUser(b.initData, env) : null;
+    const i = cleanItems(b.i);
+    if (!i.length) return json(req, { error: 'empty' }, 400);
+    const o = await makeOrder(env, { kind: 'offer', n: 'CO-' + clean(b.n, 30), c: b.c || co.manager || co.name, p: b.p || (co.phones[0] ? '+994' + co.phones[0] : ''), a: b.a, comment: b.comment, i, lang: b.lang }, u, co);
+    return json(req, { ok: true, n: o.n });
+  }
+  return json(req, { error: 'unknown' }, 400);
+}
+// ---------- мини-отчёт: просмотры, добавления в корзину, поиски.
+// Чтобы не тратить лимит записей KV (1000/день на бесплатном плане), события копятся в памяти и пишутся пачкой.
+let EVB = { v: {}, c: {}, q: {}, n: 0 }, EVT = Date.now();
+const day = (t = Date.now()) => new Date(t + 4 * 3600e3).toISOString().slice(0, 10);   // дата по Баку
+function addEv(dst, src, lim, low) { for (const [k, v] of Object.entries(src || {}).slice(0, lim)) { const kk = low ? clean(k, 60).toLowerCase() : clean(k, 60); if (kk) dst[kk] = (dst[kk] || 0) + Math.max(0, Math.min(500, Math.round(+v || 0))); } }
+async function flushEv(env, force) {
+  if (!EVB.n || (!force && EVB.n < 25 && Date.now() - EVT < 300e3)) return;
+  const buf = EVB; EVB = { v: {}, c: {}, q: {}, n: 0 }; EVT = Date.now();
+  const key = 'st:' + day(), cur = JSON.parse((await env.ORDERS.get(key)) || '{"v":{},"c":{},"q":{},"n":0}');
+  for (const t of ['v', 'c', 'q']) for (const [k, v] of Object.entries(buf[t])) cur[t][k] = (cur[t][k] || 0) + v;
+  cur.n += buf.n;
+  await env.ORDERS.put(key, JSON.stringify(cur), { expirationTtl: 86400 * 400 });
+}
+async function evApi(req, env) {
+  let b = {}; try { b = JSON.parse(await req.text()); } catch {}
+  addEv(EVB.v, b.v, 300); addEv(EVB.c, b.c, 300); addEv(EVB.q, b.q, 30, true); EVB.n++;
+  await flushEv(env).catch(e => console.error(e.message));
+  return new Response(null, { status: 204, headers: cors(req) });
+}
+async function stats(env, days) {
+  await flushEv(env, true).catch(() => {});
+  const out = { v: {}, c: {}, q: {}, n: 0, days: [] };
+  for (let k = 0; k < days; k++) {
+    const d = day(Date.now() - k * 86400e3), s = await env.ORDERS.get('st:' + d);
+    if (!s) continue;
+    const x = JSON.parse(s); out.days.push([d, x.n]); out.n += x.n;
+    for (const t of ['v', 'c', 'q']) for (const [kk, v] of Object.entries(x[t])) out[t][kk] = (out[t][kk] || 0) + v;
+  }
+  const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
+  return { sessions: out.n, days: out.days, views: top(out.v, 30), carts: top(out.c, 30), searches: top(out.q, 30) };
+}
+
+async function coIdx(env) { return JSON.parse((await env.ORDERS.get('coidx')) || '[]'); }
 
 async function setStatus(env, n, status, who) {
   const o = await getOrder(env, n);
@@ -146,6 +270,30 @@ async function adminApi(req, env) {
     if (!o) return json(req, { error: 'not_found' }, 404);
     o.stockOff = Date.now(); delete o.stockPending; await saveOrder(env, o);
     return json(req, { order: o });
+  }
+  if (b.action === 'stats') return json(req, await stats(env, Math.max(1, Math.min(90, +b.days || 30))));
+  if (b.action === 'companies') {
+    const list = (await Promise.all((await coIdx(env)).map(id => getCo(env, id)))).filter(Boolean);
+    return json(req, { companies: list });
+  }
+  if (b.action === 'company_save') {
+    const old = b.company && b.company.id ? await getCo(env, b.company.id) : null;
+    const co = cleanCo(b.company || {}, old);
+    if (!co.name || !co.phones.length) return json(req, { error: 'bad_company' }, 400);
+    for (const p of co.phones) { const other = await env.ORDERS.get('ph:' + p); if (other && other !== co.id) return json(req, { error: 'phone_taken', phone: p }, 409); }
+    for (const p of (old ? old.phones : []).filter(p => !co.phones.includes(p))) await env.ORDERS.delete('ph:' + p);
+    for (const p of co.phones) await env.ORDERS.put('ph:' + p, co.id);
+    await env.ORDERS.put('co:' + co.id, JSON.stringify(co));
+    if (!old) { const idx = await coIdx(env); idx.unshift(co.id); await env.ORDERS.put('coidx', JSON.stringify(idx)); }
+    return json(req, { company: co });
+  }
+  if (b.action === 'company_delete') {
+    const co = await getCo(env, clean(b.id, 20));
+    if (!co) return json(req, { error: 'not_found' }, 404);
+    for (const p of co.phones) await env.ORDERS.delete('ph:' + p);
+    await env.ORDERS.delete('co:' + co.id);
+    await env.ORDERS.put('coidx', JSON.stringify((await coIdx(env)).filter(x => x !== co.id)));
+    return json(req, { ok: true });
   }
   return json(req, { error: 'unknown' }, 400);
 }
@@ -199,6 +347,8 @@ export default {
       if (url.pathname === '/webhook' && req.method === 'POST') return await webhook(req, env);
       if (url.pathname === '/api/order' && req.method === 'POST') return await createOrder(req, env);
       if (url.pathname === '/api/admin' && req.method === 'POST') return await adminApi(req, env);
+      if (url.pathname === '/api/ev' && req.method === 'POST') return await evApi(req, env);
+      if (url.pathname === '/api/corp' && req.method === 'POST') return await corpApi(req, env);
       if (url.pathname === '/') return new Response('CYBERSPACE orders server: OK', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
       return new Response('Not found', { status: 404 });
     } catch (e) {
