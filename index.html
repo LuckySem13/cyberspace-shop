@@ -213,6 +213,7 @@ const CONFIG = {
   whatsapp: '994774413121',     // номер WhatsApp для заказов, без +
   telegram: '',                 // username менеджера в Telegram без @, например 'cyberspace_sales' (пусто = кнопки нет)
   map: '',                      // ссылка на Google Maps; пусто = «Скоро»
+  api: '',                      // адрес сервера заказов (Cloudflare Worker), например 'https://cyberspace-orders.xxx.workers.dev'; пусто = только WhatsApp
   file: 'products.xlsx',        // файл с товарами в этой же папке
   admins: [210353794],          // Telegram ID админов (видят кнопку ⚙️)
   repo: 'LuckySem13/cyberspace-shop', // репозиторий GitHub, куда админка сохраняет изменения
@@ -537,6 +538,7 @@ function sendOrder() {
   saveForm();
   if (!form.name || (String(form.phone).match(/\d/g) || []).length < 7) return toast(t('fill'));
   ORDER_NO = newOrderNo();
+  if (CONFIG.api) return sendOrderApi();
   const text = orderText(), enc = encodeURIComponent(text);
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
   bg.onclick = e => { if (e.target === bg) bg.remove(); };
@@ -547,6 +549,33 @@ function sendOrder() {
     <button style="width:100%;margin-bottom:8px" onclick="copyText()">📋 ${t('copy')}</button>
     <button class="ghost" style="width:100%" onclick="this.closest('.sheet-bg').remove()">${t('back')}</button></div>`;
   document.body.append(bg);
+}
+async function api(path, body) {
+  const r = await fetch(CONFIG.api.replace(/\/$/, '') + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+  return d;
+}
+async function sendOrderApi() {
+  const f = form, b = $('#bar button'); if (b) { b.disabled = true; b.textContent = '⏳ ' + t('send') + '…'; }
+  const inv = cartInvoice();
+  const body = { initData: TG ? TG.initData : '', n: ORDER_NO, lang, c: f.name, p: f.phone, co: f.company || '', a: f.address || '', comment: f.comment || '',
+    delivery: f.delivery || 'delivery', test: isTester(), inv: invLink(inv),
+    i: Object.entries(cart).filter(([id]) => P(id)).map(([id, q]) => { const p = P(id); return { sku: p.sku, name: nm(p), q, price: p.final }; }) };
+  try {
+    const d = await api('/api/order', body);
+    ORDER_NO = d.n || ORDER_NO;
+    const no = ORDER_NO;
+    cart = {}; saveCart(); ORDER_NO = '';
+    $('#app').innerHTML = `<div class="empty" style="color:var(--ink)"><div style="font-size:48px">✅</div><h2>${({ az: 'Sifarişiniz qəbul olundu! Tezliklə sizinlə əlaqə saxlayacağıq.', ru: 'Заказ принят! Мы скоро свяжемся с вами.', en: 'Order received! We will contact you shortly.' })[lang]}</h2>
+      <p class="small muted">№ ${esc(no)}</p>
+      <button class="pri" onclick="go('home')">${t('catalog')}</button></div>`; bar('');
+  } catch (e) {
+    console.error(e);
+    if (b) { b.disabled = false; }
+    // запасной путь: отправка через WhatsApp
+    const save = CONFIG.api; CONFIG.api = ''; try { sendOrder(); } finally { CONFIG.api = save; }
+  }
 }
 function feedback() { openLink(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent('🧪 ' + t('feedback') + ' (ID ' + UID + '):\n')}`); }
 function copyText() { navigator.clipboard && navigator.clipboard.writeText(orderText()).then(() => toast(t('copied'))).catch(() => {}); }
@@ -746,6 +775,71 @@ function openInvoiceFromHash() {
   if (!m) return false;
   try { INV = unb64u(m[1]); go('inv', { inv: INV }, false); return true; } catch (e) { return false; }
 }
+// ---- заказы (сервер заказов)
+const OST = { new: '🆕 Новый', work: '🛠 В работе', done: '✅ Выдан', cancelled: '❌ Отменён' };
+const OSTC = { new: '#fff4d6', work: '#eef0ff', done: '#e8f6ee', cancelled: '#f3f4f6' };
+async function admOrders() {
+  const box = $('#adm');
+  if (!CONFIG.api) { box.innerHTML = `<div class="box small"><b>📦 Заказы</b><br>Сервер заказов ещё не подключён. Пока заказы приходят только в WhatsApp.
+    После подключения каждый заказ будет приходить вам в Telegram и появляться здесь со статусами.</div>`; return; }
+  box.innerHTML = '<div class="empty">Загружаю заказы…</div>';
+  let d;
+  try { d = await api('/api/admin', { initData: TG ? TG.initData : '', action: 'orders', limit: 150 }); }
+  catch (e) { box.innerHTML = `<div class="box err">Не удалось загрузить заказы: ${esc(e.message)}. Откройте админку внутри Telegram.</div>`; return; }
+  A.orders = d.orders || [];
+  const f = A.ofilter || 'open';
+  const list = A.orders.filter(o => f === 'all' || (f === 'open' ? !['done', 'cancelled'].includes(o.status) : o.status === f));
+  const cnt = k => A.orders.filter(o => k === 'open' ? !['done', 'cancelled'].includes(o.status) : k === 'all' || o.status === k).length;
+  const dt = ms => { const x = new Date(ms), z = n => String(n).padStart(2, '0'); return `${z(x.getDate())}.${z(x.getMonth() + 1)} ${z(x.getHours())}:${z(x.getMinutes())}`; };
+  box.innerHTML = `<div class="chips" style="margin-bottom:8px">${[['open', 'Активные'], ['new', OST.new], ['work', OST.work], ['done', OST.done], ['cancelled', OST.cancelled], ['all', 'Все']].map(([k, n]) =>
+      `<button class="chip ${f === k ? 'on' : ''}" onclick="A.ofilter='${k}';admOrders()">${n} · ${cnt(k)}</button>`).join('')}
+      <button class="chip" onclick="admOrders()">🔄</button></div>
+    ${list.map((o, k) => `<div class="box" style="border-left:4px solid ${o.status === 'new' ? '#f59e0b' : o.status === 'work' ? '#0b1fd6' : o.status === 'done' ? '#16a34a' : '#9ca3af'}">
+      <div style="display:flex;justify-content:space-between;gap:8px"><b>№ ${esc(o.n)}${o.test ? ' 🧪' : ''}</b><span class="small" style="background:${OSTC[o.status]};border-radius:6px;padding:2px 6px">${OST[o.status] || o.status}</span></div>
+      <div class="small muted">${dt(o.created)} · ${o.delivery === 'pickup' ? '🏬 самовывоз' : '🚚 доставка'}${o.a ? ': ' + esc(o.a) : ''}</div>
+      <div class="small" style="margin-top:4px">👤 <b>${esc(o.c)}</b> · <a href="tel:${esc(o.p)}">${esc(o.p)}</a>${o.co ? ' · 🏢 ' + esc(o.co) : ''}${o.tg && o.tg.username ? ' · @' + esc(o.tg.username) : ''}</div>
+      <div class="small" style="margin-top:6px">${o.i.map(x => `${x.q} × ${esc(x.name)} <span class="muted">[${esc(x.sku)}]</span>`).join('<br>')}</div>
+      ${o.comment ? `<div class="small" style="margin-top:4px">💬 ${esc(o.comment)}</div>` : ''}
+      <div style="margin-top:6px"><b class="price">${money(o.total)}</b>${o.stockOff ? ' <span class="small" style="color:var(--ok)">· остаток списан</span>' : o.status === 'done' ? ' <span class="small" style="color:#b45309">· остаток не списан</span>' : ''}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+        ${o.status !== 'work' && o.status !== 'done' ? `<button class="sec" onclick="ordStatus('${esc(o.n)}','work')">🛠 В работу</button>` : ''}
+        ${o.status !== 'done' ? `<button class="pri" style="background:#16a34a" onclick="ordDone('${esc(o.n)}')">✅ Выдан + списать остаток</button>` : (!o.stockOff ? `<button class="pri" style="background:#16a34a" onclick="ordDone('${esc(o.n)}')">📉 Списать остаток</button>` : '')}
+        <button onclick="ordInvoice('${esc(o.n)}')">🧾 Накладная</button>
+        <button onclick="ordOffer('${esc(o.n)}')">📊 Excel</button>
+        ${String(o.p).replace(/\D/g, '').length >= 9 ? `<button onclick="openLink('https://wa.me/${String(o.p).replace(/\D/g, '')}')">💬 WhatsApp</button>` : ''}
+        ${o.status !== 'cancelled' && o.status !== 'done' ? `<button class="ghost" onclick="ordStatus('${esc(o.n)}','cancelled')">❌ Отменить</button>` : ''}
+        ${o.status === 'cancelled' ? `<button class="ghost" onclick="ordStatus('${esc(o.n)}','new')">↩️ Вернуть</button>` : ''}
+      </div></div>`).join('') || '<div class="empty">Заказов нет</div>'}`;
+}
+const ordGet = n => (A.orders || []).find(o => o.n === n);
+const ordInv = o => ({ n: o.n, d: o.created, c: o.c, p: o.p, co: o.co, a: o.a, i: o.i.map(x => [x.sku, x.q, x.price]) });
+function ordInvoice(n) { const o = ordGet(n); if (o) { INV = ordInv(o); go('inv', { inv: INV }); } }
+function ordOffer(n) { const o = ordGet(n); if (o) offerXlsx(ordInv(o)); }
+async function ordStatus(n, st) {
+  try { await api('/api/admin', { initData: TG ? TG.initData : '', action: 'status', n, status: st }); toast(OST[st]); }
+  catch (e) { toast('Ошибка: ' + e.message); }
+  admOrders();
+}
+async function ordDone(n) {
+  const o = ordGet(n); if (!o) return;
+  if (!o.stockOff) {
+    const ok = await new Promise(r => TG && TG.showConfirm ? TG.showConfirm(`Списать со склада товары заказа № ${n}?`, r) : r(confirm('Списать остаток?')));
+    if (!ok) return;
+    if (!SHA) await adminReload();
+    const aoa = sheetAoa('Товары'), miss = [];
+    for (const x of o.i) {
+      const r = aoa.findIndex((row, i) => i && String(row[0]).trim() === x.sku);
+      if (r < 0) { miss.push(x.sku); continue; }
+      while (aoa[r].length < 16) aoa[r].push('');
+      aoa[r][13] = Math.max(0, (parseFloat(aoa[r][13]) || 0) - x.q);
+    }
+    setSheet('Товары', aoa);
+    await saveWB(`Списание по заказу ${n}`);
+    try { await api('/api/admin', { initData: TG ? TG.initData : '', action: 'stock_written', n }); } catch (e) {}
+    if (miss.length) toast('Не найдены в каталоге: ' + miss.join(', '));
+  }
+  if (o.status !== 'done') await ordStatus(n, 'done'); else admOrders();
+}
 // ручное составление накладной в админке
 const AI = { n: '', c: '', p: '', co: '', items: [] };
 function admInvoice() {
@@ -784,7 +878,7 @@ const isAdmin = () => !!UID && CONFIG.admins.map(String).includes(String(UID));
 const testerIds = () => String((D && D.settings && D.settings.testers) || '').split(/[\s,;]+/).filter(Boolean);
 const isTester = () => !!UID && (isAdmin() || testerIds().includes(String(UID)));
 const TOKEN_KEY = 'gh_token';
-let SHA = null, A = { tab: 'products', q: '', busy: false };
+let SHA = null, A = { tab: CONFIG.api ? 'orders' : 'products', q: '', busy: false };
 const COLS_H = ['Артикул *', 'Раздел *', 'Подраздел *', 'Бренд', 'Название RU *', 'Название AZ', 'Название EN', 'Описание RU', 'Описание AZ', 'Описание EN',
   'Цена продажи, AZN *', 'Скидка, %', 'Закупочная цена — НЕ заполнять (файл виден всем)', 'Остаток, шт', 'Фото (ссылка или photos/файл.jpg)', 'Показывать (1/0)'];
 
@@ -853,10 +947,11 @@ async function adminView() {
   bar('');
   if (!isAdmin()) { $('#app').innerHTML = '<div class="empty">⛔</div>'; return; }
   if (!localStorage.getItem(TOKEN_KEY)) return tokenView();
-  const tabs = [['products', '🏷 Товары'], ['add', '➕ Добавить'], ['disc', '🔥 Скидки'], ['excel', '📥 Excel'], ['brands', '🏢 Бренды'], ['testers', '🧪 Тестеры'], ['settings', '⚙️ Настройки'], ['inv', '🧾 Накладная']];
+  const tabs = [['orders', '📦 Заказы'], ['products', '🏷 Товары'], ['add', '➕ Добавить'], ['disc', '🔥 Скидки'], ['excel', '📥 Excel'], ['brands', '🏢 Бренды'], ['testers', '🧪 Тестеры'], ['settings', '⚙️ Настройки'], ['inv', '🧾 Накладная']];
   $('#app').innerHTML = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${A.tab === k ? 'on' : ''}" onclick="A.tab='${k}';adminView()">${n}</button>`).join('')}</div><div id="adm"><div class="empty">Загружаю данные из GitHub…</div></div>`;
   try {
     if (A.tab === 'inv') return admInvoice();
+    if (A.tab === 'orders') return admOrders();
     if (!SHA) await adminReload();
     ({ products: admProducts, add: admAdd, disc: admDisc, excel: admExcel, brands: admBrands, testers: admTesters, settings: admSettings })[A.tab]();
   } catch (e) { $('#adm').innerHTML = `<div class="box err">Ошибка: ${esc(e.message)}</div><button onclick="localStorage.removeItem('${TOKEN_KEY}');SHA=null;adminView()">Ввести токен заново</button>`; }
