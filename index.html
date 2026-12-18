@@ -1297,6 +1297,7 @@ const safeName = s => String(s).replace(/[^A-Za-z0-9_-]+/g, '_');
 
 // ---- версии магазина (номер растёт при каждом обновлении кода)
 const VERSIONS = [
+  [29, '18.12.2026', 'Магазин сам подгружает новую версию, без ожидания кэша'],
   [28, '18.12.2026', 'Формат версии 1.2.0.N, уведомление об обновлении «с какой на какую» в магазине и в боте'],
   [27, '18.12.2026', 'Номер версии в магазине и история версий в админке'],
   [26, '18.12.2026', 'Админка: статусы заказов в раскрывающемся меню'],
@@ -1328,6 +1329,18 @@ const VERSIONS = [
 ];
 const VP = n => '1.2.0.' + n, APP_VER = VP(VERSIONS[0][0]);
 // Админу при первом открытии новой версии: плашка «обновление с … на …» и сообщение от бота.
+// Телеграм и GitHub Pages кэшируют страницу до 10 минут: сверяемся с version.txt и при необходимости перезагружаемся на свежую копию.
+async function verFresh() {
+  try {
+    const v = (await (await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim();
+    if (/^\d+$/.test(v) && +v > VERSIONS[0][0] && sessionStorage.getItem('verReload') !== v) {
+      sessionStorage.setItem('verReload', v);
+      const u = new URL(location.href); u.searchParams.set('v', v); location.replace(u.toString());
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
 function verCheck() {
   if (!isAdmin()) return;
   const cur = VERSIONS[0][0], last = +localStorage.getItem('seenVer') || cur - 1;
@@ -1622,6 +1635,7 @@ function xlsxLib() {
 }
 (async () => {
   renderLangs();
+  if (await verFresh()) return;
   try { await xlsxLib(); await load(); } catch (e) { console.error(e); $('#app').innerHTML = '<div class="empty">⚠️ ' + t('err') + '</div>'; return; }
   if (isAdmin()) { $('#adminBtn').style.display = ''; setTimeout(verCheck, 800); }
   if (isTester()) { D.products = ALL; }
