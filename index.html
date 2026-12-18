@@ -673,7 +673,7 @@ function home() {
     ${kitsHtml()}
     ${hot.length ? `<h2>🔥 ${t('hot')}</h2><div class="grid">${hot.map(card).join('')}</div>` : ''}
     ${contactsHtml()}
-    <div class="foot">CYBERSPACE · cyberspace.az${UID ? ' · ID ' + UID : ''}</div>`;
+    <div class="foot">CYBERSPACE · cyberspace.az · v${APP_VER}${UID ? ' · ID ' + UID : ''}</div>`;
   cartBar();
 }
 // ---- фильтры каталога
@@ -1295,6 +1295,41 @@ function imgToB64(file, maxSide, png) {
 }
 const safeName = s => String(s).replace(/[^A-Za-z0-9_-]+/g, '_');
 
+// ---- версии магазина (номер растёт при каждом обновлении кода)
+const VERSIONS = [
+  [27, '18.12.2026', 'Номер версии в магазине и история версий в админке'],
+  [26, '18.12.2026', 'Админка: статусы заказов в раскрывающемся меню'],
+  [25, '18.12.2026', 'Админка: общее меню ☰ со всеми разделами'],
+  [24, '18.12.2026', 'Партнёры: скидки по брендам списком с галочками'],
+  [23, '18.12.2026', 'Заказы, партнёры и отчёт работают без ключа GitHub'],
+  [22, '18.12.2026', 'Накладная PDF и Excel приходят файлом от бота в чат'],
+  [21, '18.12.2026', 'Магазин подключён к серверу заказов'],
+  [20, '18.12.2026', 'Характеристики товаров таблицей (AZ/RU/EN)'],
+  [19, '18.12.2026', 'Кабинет партнёра, вкладки «Партнёры» и «Отчёт»'],
+  [18, '18.12.2026', 'Готовые комплекты'],
+  [17, '18.12.2026', 'Фильтры, «С этим товаром берут», «Узнать срок и цену»'],
+  [16, '18.12.2026', 'Сервер заказов: уведомления в Telegram, заказы в админке'],
+  [15, '18.12.2026', 'Очистка фото: белый фон, без надписей'],
+  [14, '17.12.2026', 'Прайс-лист PDF с фото'],
+  [13, '17.12.2026', 'Корпоративные сметы в бланке «Qiymət təklifi»'],
+  [12, '17.12.2026', 'Бланк предложения: бренд/модель, контакты'],
+  [11, '17.12.2026', 'Наценка прямо в ценах'],
+  [10, '17.12.2026', 'Наценка «15%» в предложении'],
+  [9, '17.12.2026', 'Ценовое предложение по вашему бланку, Excel из Telegram'],
+  [8, '17.12.2026', 'Раздел для корпоративных клиентов'],
+  [7, '17.12.2026', 'Накладная и ценовое предложение'],
+  [6, '17.12.2026', 'Все фото на белом фоне'],
+  [5, '17.12.2026', '1117 товаров со склада 1С'],
+  [4, '17.12.2026', 'Количество на складе'],
+  [3, '17.12.2026', 'Бренды бегущей строкой'],
+  [2, '17.12.2026', 'Каталог, языки, админка, тестеры'],
+  [1, '17.12.2026', 'Первая версия'],
+];
+const APP_VER = VERSIONS[0][0];
+function admVersions() {
+  $('#adm').innerHTML = `<div class="box"><b>Сейчас: версия ${APP_VER}</b> <span class="muted small">от ${VERSIONS[0][1]}</span></div>
+    <div class="box" style="padding:4px 12px">${VERSIONS.map(([v, d, txt]) => `<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eef0f4"><b style="min-width:34px">v${v}</b><div class="grow small">${esc(txt)}<div class="muted">${d}</div></div></div>`).join('')}</div>`;
+}
 // ---- админка: партнёры и мини-отчёт
 const admApi = (action, extra = {}) => api('/api/admin', { initData: TG ? TG.initData : '', action, ...extra });
 const NOAPI = '<div class="box small">Сначала нужно подключить сервер заказов (Cloudflare Worker).</div>';
@@ -1368,14 +1403,15 @@ async function admReport() {
 async function adminView() {
   bar('');
   if (!isAdmin()) { $('#app').innerHTML = '<div class="empty">⛔</div>'; return; }
-  const tabs = [['orders', '📦 Заказы'], ['companies', '🤝 Партнёры'], ['report', '📊 Отчёт'], ['products', '🏷 Товары'], ['add', '➕ Добавить'], ['disc', '🔥 Скидки'], ['excel', '📥 Excel'], ['brands', '🏢 Бренды'], ['testers', '🧪 Тестеры'], ['settings', '⚙️ Настройки'], ['inv', '🧾 Накладная']];
+  const tabs = [['orders', '📦 Заказы'], ['companies', '🤝 Партнёры'], ['report', '📊 Отчёт'], ['products', '🏷 Товары'], ['add', '➕ Добавить'], ['disc', '🔥 Скидки'], ['excel', '📥 Excel'], ['brands', '🏢 Бренды'], ['testers', '🧪 Тестеры'], ['settings', '⚙️ Настройки'], ['inv', '🧾 Накладная'], ['ver', `🆕 Версии · v${APP_VER}`]];
   const cur = (tabs.find(x => x[0] === A.tab) || tabs[0])[1];
-  $('#app').innerHTML = `<button class="amenu-b" onclick="A.menu=!A.menu;adminView()"><span>☰</span><b class="grow">${cur}</b><span class="muted">${A.menu ? '▲' : 'Меню ▼'}</span></button>
+  $('#app').innerHTML = `<button class="amenu-b" onclick="A.menu=!A.menu;adminView()"><span>☰</span><b class="grow">${cur}</b><span class="muted small">v${APP_VER}</span><span class="muted">${A.menu ? '▲' : 'Меню ▼'}</span></button>
     ${A.menu ? `<div class="amenu">${tabs.map(([k, n]) => `<button class="${A.tab === k ? 'on' : ''}" onclick="A.tab='${k}';A.menu=false;adminView()">${n}</button>`).join('')}</div>` : ''}<div id="adm"><div class="empty">Загружаю данные из GitHub…</div></div>`;
   try {
     if (A.tab === 'inv') return admInvoice();
     if (A.tab === 'orders') return admOrders();
     if (A.tab === 'companies') return admCompanies();
+    if (A.tab === 'ver') return admVersions();
     if (A.tab === 'report') return admReport();
     if (!localStorage.getItem(TOKEN_KEY)) return tokenView();
     if (!SHA) await adminReload();
